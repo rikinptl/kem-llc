@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navigation from './Navigation'
 import Footer from './Footer'
 import Preloader from './Preloader'
-import ScrollProgress from './ScrollProgress'
 import PremiumCursor from './premium/PremiumCursor'
 import FilmGrain from './premium/FilmGrain'
 import Lenis from 'lenis'
@@ -49,7 +48,6 @@ const Layout = () => {
       <FilmGrain />
       <PremiumCursor />
       <Preloader />
-      <ScrollProgress />
       <Navigation />
       <main>
         <Outlet />
