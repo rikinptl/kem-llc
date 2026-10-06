@@ -25,15 +25,17 @@ export default {
         'accent': '#00D4FF',
         'accent-dim': '#00A8CC',
         'accent-glow': 'rgba(0, 212, 255, 0.4)',
-        // KEM brand palette — slate ink + blue accent
-        'kem-accent': '#2563EB',
-        'kem-accent-light': '#60A5FA',
-        'kem-accent-soft': '#EFF6FF',
-        'kem-accent-muted': '#DBEAFE',
-        'kem-ink': '#111827',
-        'kem-sky': '#F1F5F9',
-        'kem-sky-deep': '#E2E8F0',
-        'kem-stone': '#F8FAFC',
+        // Paper & ink — inspired by a clean product site, kept as KEM
+        'kem-accent': '#1E56E8',
+        'kem-accent-light': '#4D7DF2',
+        'kem-accent-soft': '#E7EFFD',
+        'kem-accent-muted': '#E7EFFD',
+        'kem-ink': '#0B1B33',
+        'kem-sky': '#F4F7FB',
+        'kem-sky-deep': '#E7EFFD',
+        'kem-stone': '#F4F7FB',
+        'kem-night': '#0A1220',
+        'kem-muted': '#4A5C74',
         // Legacy aliases for gradual migration
         'midnight-blue': '#0A0A0B',
         'stark-white': '#FAFAFA',
@@ -43,7 +45,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Syne', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         'display-xl': ['clamp(3rem, 8vw, 7rem)', { lineHeight: '0.95', letterSpacing: '-0.03em' }],

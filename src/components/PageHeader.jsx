@@ -1,29 +1,21 @@
 import React from 'react'
-import DisplayHeadline from './premium/DisplayHeadline'
-import RevealFade from './premium/RevealFade'
 
-const PageHeader = ({ title, subtitle, bg = 'white' }) => {
-  const bgClass =
-        bg === 'sky' ? 'bg-kem-sky' : bg === 'stone' ? 'bg-kem-stone' : bg === 'sky-deep' ? 'bg-kem-sky-deep' : 'bg-white'
+export default function PageHeader({ title, subtitle }) {
+  const lines = Array.isArray(title) ? title : [title]
 
   return (
-    <div className={`landing-section pt-32 pb-12 md:pb-16 text-center ${bgClass}`}>
-      <DisplayHeadline
-        as="h1"
-        lines={title}
-        className="text-[clamp(2rem,5vw,3.25rem)] mb-5 text-balance"
-      />
-      {subtitle && (
-        <RevealFade
-          as="p"
-          className="text-slate-600 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed"
-          delay={0.1}
-        >
-          {subtitle}
-        </RevealFade>
-      )}
-    </div>
+    <header className="border-b border-slate-900/10 bg-white pt-28 pb-12 md:pt-32 md:pb-16">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
+        <p className="font-mono text-[13px] uppercase tracking-[0.16em] text-kem-accent">KEM</p>
+        <h1 className="mt-3 max-w-4xl font-display text-[clamp(2.2rem,5vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-kem-ink">
+          {lines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h1>
+        {subtitle && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-kem-muted">{subtitle}</p>}
+      </div>
+    </header>
   )
 }
-
-export default PageHeader

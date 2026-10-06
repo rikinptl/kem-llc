@@ -144,11 +144,11 @@
 }
 @layer components {
   .landing-display {
-    font-family: Syne, Inter, system-ui, sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 0.95;
-    text-transform: uppercase;
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    text-transform: none;
   }
 }
 .landing-pill {
@@ -172,13 +172,14 @@
   font-weight: 600;
   font-size: 0.875rem;
   transition: all 0.2s;
-  background-color: #2563eb;
+  background-color: #1e56e8;
+  box-shadow: 0 12px 32px -12px rgb(30 86 232 / 0.45);
   color: #ffffff;
   padding: 0.875rem 2rem;
 }
 .landing-pill-primary:hover {
   filter: brightness(1.05);
-  box-shadow: 0 8px 28px -10px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 16px 36px -14px rgb(30 86 232 / 0.55);
   transform: translateY(-1px);
 }
 .landing-pill-secondary {
