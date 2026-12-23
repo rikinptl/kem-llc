@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { isOwnerEmail, isColleagueEmail } from '../lib/roles'
 import PageHeader from '../components/PageHeader'
+import KemLogo from '../components/KemLogo'
 
 export default function Portal() {
   const { user, signOut, loading } = useAuth()
@@ -35,6 +36,9 @@ export default function Portal() {
       <section className="landing-section bg-white">
         <div className="max-w-3xl mx-auto">
           <div className="rounded-3xl border border-slate-200 bg-kem-stone p-8 md:p-10">
+            <div className="mb-6">
+              <KemLogo className="h-7 w-auto" />
+            </div>
             <div className="flex items-start gap-4 mb-8">
               {user?.photoURL ? (
                 <img

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { getLoginDestination } from '../lib/roles'
 import { isPortalLoginHost, redirectToPortalLogin } from '../lib/authSignIn'
 import { DARK_SECTION } from '../lib/theme'
+import KemLogo from '../components/KemLogo'
 
 export default function Login() {
   const { user, loading, error, signInWithGoogle, isConfigured } = useAuth()
@@ -44,8 +45,8 @@ export default function Login() {
       </div>
 
       <header className="relative z-10 px-6 lg:px-12 py-6">
-        <Link to="/" className="font-display font-extrabold text-xl tracking-tight text-kem-accent-light">
-          KEM
+        <Link to="/" aria-label="KEM LLC home" className="inline-flex items-center">
+          <KemLogo variant="light" className="h-7 w-auto" />
         </Link>
       </header>
 

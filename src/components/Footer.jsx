@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import KemLogo from './KemLogo'
 
 const COLUMNS = [
   {
@@ -35,10 +36,7 @@ export default function Footer() {
       <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-6">
-            <p className="font-display text-3xl font-semibold tracking-tight">
-              KEM
-              <span className="ml-1 inline-block h-2 w-2 rounded-full bg-[#e5b34e]" aria-hidden />
-            </p>
+            <KemLogo variant="light" className="h-8 w-auto" />
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#93a6bd]">
               Intelligence, uncomplicated. Automation, infrastructure, and software for teams that ship.
             </p>

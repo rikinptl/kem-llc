@@ -19,6 +19,7 @@ import OwnerMarketGrid from '../components/owner/OwnerMarketGrid'
 import OwnerAiPanel from '../components/owner/OwnerAiPanel'
 import SalesQueuePanel from '../components/sales/SalesQueuePanel'
 import PipelineToggle from '../components/owner/PipelineToggle'
+import KemLogo from '../components/KemLogo'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -122,8 +123,11 @@ export default function OwnerDashboard() {
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
+              <div className="mb-2">
+                <KemLogo className="h-6 w-auto" />
+              </div>
               <p className="text-xs font-bold tracking-[0.2em] uppercase text-kem-accent">
-                KEM · Founder command center
+                Founder command center
               </p>
               <h1 className="font-display font-extrabold text-xl md:text-2xl text-slate-900 mt-0.5">
                 Pipeline dashboard

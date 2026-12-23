@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import KemLogo from './KemLogo'
 
 const NAV_LINKS = [
   { to: '/solutions', label: 'Solutions' },
@@ -32,9 +33,8 @@ export default function Navigation() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-6 lg:px-10">
-        <Link to="/" className="font-display text-xl font-semibold tracking-tight text-kem-ink">
-          KEM
-          <span className="ml-1 inline-block h-1.5 w-1.5 translate-y-[-2px] rounded-full bg-kem-accent" aria-hidden />
+        <Link to="/" aria-label="KEM LLC home" className="inline-flex items-center">
+          <KemLogo className="h-6 w-auto sm:h-7" />
         </Link>
 
         <div className="hidden items-center gap-1 lg:flex">
