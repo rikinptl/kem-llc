@@ -4,11 +4,10 @@ import { motion } from 'framer-motion'
 import ExpandableServiceSection from './ExpandableServiceSection'
 import ServiceIcon from './ServiceIcon'
 import { SOLUTION_CATEGORIES, SOLUTION_PILLARS } from '../data/solutionsCatalog'
-import { sectionBgAt } from '../lib/sectionBg'
 import { DARK_SECTION } from '../lib/theme'
 
 const SolutionsOverview = () => (
-  <section className="landing-section pt-0 pb-12 md:pb-16 bg-white">
+  <section className="landing-section pt-0 pb-8 md:pb-10 bg-white">
     <div className="max-w-7xl mx-auto">
       <p className="text-center text-slate-500 text-sm font-semibold uppercase tracking-[0.18em] mb-8">
         What teams rely on us for
@@ -42,11 +41,15 @@ const SolutionsOverview = () => (
 const SolutionsCatalog = () => (
   <>
     <SolutionsOverview />
-    {SOLUTION_CATEGORIES.map((category, index) => (
-      <div key={category.id} id={category.id} className="scroll-mt-24">
-        <ExpandableServiceSection {...category} bg={sectionBgAt(index)} />
+    <section className="px-6 lg:px-12 pt-2 pb-12 md:pt-4 md:pb-16 bg-white">
+      <div className="max-w-4xl mx-auto space-y-4 md:space-y-5">
+        {SOLUTION_CATEGORIES.map((category) => (
+          <div key={category.id} id={category.id} className="scroll-mt-24">
+            <ExpandableServiceSection {...category} compact />
+          </div>
+        ))}
       </div>
-    ))}
+    </section>
     <section className={`landing-section text-center ${DARK_SECTION}`}>
       <div className="max-w-3xl mx-auto">
         <h2 className="font-display font-extrabold text-2xl md:text-3xl mb-4 text-kem-accent-light">
