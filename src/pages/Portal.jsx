@@ -7,6 +7,7 @@ import ClientProjectView from '../components/portal/ClientProjectView'
 import AdminPortalView from '../components/portal/AdminPortalView'
 import PortalEmptyState from '../components/portal/PortalEmptyState'
 import PortalSetupNotice from '../components/portal/PortalSetupNotice'
+import KemLogo from '../components/KemLogo'
 
 export default function Portal() {
   const { user, signOut, loading } = useAuth()
@@ -169,7 +170,8 @@ export default function Portal() {
       <div className="mx-auto w-full max-w-[1100px] px-4 sm:px-6">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-kem-accent">KEM portal</p>
+            <KemLogo className="h-6 w-auto" />
+            <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.16em] text-kem-accent">KEM portal</p>
             <p className="mt-1 truncate text-sm text-slate-600">{user?.email}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
