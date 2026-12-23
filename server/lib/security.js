@@ -105,9 +105,70 @@ export function getClientIp(req) {
 }
 
 const rateBuckets = new Map()
+let warnedMissingDurableStore = false
+let warnedDurableStoreFailure = false
 
-/** In-memory rate limiter (best-effort per serverless instance) */
-export function checkRateLimit(key, { windowMs = 15 * 60 * 1000, max = 5 } = {}) {
+function getDurableStoreConfig() {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').trim()
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '').trim()
+  if (!url || !token) return null
+  return { url: url.replace(/\/$/, ''), token }
+}
+
+function warnMissingDurableStoreOnce() {
+  if (warnedMissingDurableStore) return
+  warnedMissingDurableStore = true
+  console.warn(
+    'Durable rate-limit store is not configured (set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN, or KV_REST_API_URL and KV_REST_API_TOKEN). Using in-memory fallback.'
+  )
+}
+
+async function redisRest(config, path, body) {
+  const res = await fetch(`${config.url}${path}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    throw new Error(`Redis REST request failed with status ${res.status}`)
+  }
+  const data = await res.json()
+  if (data?.error) {
+    throw new Error('Redis REST request returned an error')
+  }
+  return data
+}
+
+async function checkDurableRateLimit(config, key, { windowMs, max }) {
+  const redisKey = `rl:${key}`
+  const pipeline = await redisRest(config, '/pipeline', [
+    ['INCR', redisKey],
+    ['PTTL', redisKey],
+  ])
+  const rows = Array.isArray(pipeline) ? pipeline : pipeline?.result
+  const count = Number(rows?.[0]?.result ?? rows?.[0])
+  let ttlMs = Number(rows?.[1]?.result ?? rows?.[1])
+  if (!Number.isFinite(count)) {
+    throw new Error('Redis REST INCR returned a non-numeric result')
+  }
+
+  if (!Number.isFinite(ttlMs) || ttlMs < 0) {
+    await redisRest(config, '', ['PEXPIRE', redisKey, windowMs])
+    ttlMs = windowMs
+  }
+
+  if (count > max) {
+    const retryAfter = Math.max(1, Math.ceil(ttlMs / 1000))
+    return { ok: false, retryAfter }
+  }
+
+  return { ok: true }
+}
+
+function checkMemoryRateLimit(key, { windowMs = 15 * 60 * 1000, max = 5 } = {}) {
   const now = Date.now()
   let bucket = rateBuckets.get(key)
 
@@ -130,6 +191,35 @@ export function checkRateLimit(key, { windowMs = 15 * 60 * 1000, max = 5 } = {})
   }
 
   return { ok: true }
+}
+
+/**
+ * Durable rate limiter using Upstash Redis / Vercel KV REST.
+ * Falls back to in-memory counters when store env vars are absent, or if the
+ * REST store is unreachable, so preview builds keep working.
+ */
+export async function checkRateLimit(key, { windowMs = 15 * 60 * 1000, max = 5 } = {}) {
+  const config = getDurableStoreConfig()
+  if (!config) {
+    warnMissingDurableStoreOnce()
+    return checkMemoryRateLimit(key, { windowMs, max })
+  }
+
+  try {
+    return await checkDurableRateLimit(config, key, { windowMs, max })
+  } catch (error) {
+    if (!warnedDurableStoreFailure) {
+      warnedDurableStoreFailure = true
+      console.error('Durable rate-limit store request failed; using in-memory fallback:', error)
+    }
+    return checkMemoryRateLimit(key, { windowMs, max })
+  }
+}
+
+export function resetRateLimitForTests() {
+  rateBuckets.clear()
+  warnedMissingDurableStore = false
+  warnedDurableStoreFailure = false
 }
 
 export function safeSubjectName(name) {

@@ -1,11 +1,10 @@
 import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { canAccessSalesDashboard } from '../lib/roles'
 import SalesDashboard from './SalesDashboard'
 
 export default function SalesDashboardRoute() {
-  const { user, loading } = useAuth()
+  const { user, access, loading } = useAuth()
 
   if (loading) {
     return (
@@ -19,7 +18,7 @@ export default function SalesDashboardRoute() {
     return <Navigate to="/login" state={{ from: '/portal/sales' }} replace />
   }
 
-  if (!canAccessSalesDashboard(user.email)) {
+  if (!access?.isSales) {
     return <Navigate to="/portal" replace />
   }
 

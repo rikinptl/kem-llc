@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   if (rejectDisallowedOrigin(req, res)) return
 
   const ip = getClientIp(req)
-  const rate = checkRateLimit(`owner-dashboard:${ip}`, { windowMs: 60 * 1000, max: 60 })
+  const rate = await checkRateLimit(`owner-dashboard:${ip}`, { windowMs: 60 * 1000, max: 60 })
   if (!rate.ok) {
     res.setHeader('Retry-After', String(rate.retryAfter))
     return res.status(429).json({ error: 'Too many requests. Please try again later.' })

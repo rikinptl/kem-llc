@@ -7,7 +7,7 @@ import { isPortalLoginHost, redirectToPortalLogin } from '../lib/authSignIn'
 import { DARK_SECTION } from '../lib/theme'
 
 export default function Login() {
-  const { user, loading, error, signInWithGoogle, isConfigured } = useAuth()
+  const { user, access, loading, error, signInWithGoogle, isConfigured } = useAuth()
   const location = useLocation()
   const from = location.state?.from || '/portal'
 
@@ -26,7 +26,7 @@ export default function Login() {
   }
 
   if (user) {
-    const dest = getLoginDestination(user.email)
+    const dest = getLoginDestination(access)
     return <Navigate to={dest} replace />
   }
 

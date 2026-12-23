@@ -1,11 +1,10 @@
 import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { isOwnerEmail } from '../lib/roles'
 import OwnerDashboard from './OwnerDashboard'
 
 export default function OwnerDashboardRoute() {
-  const { user, loading } = useAuth()
+  const { user, access, loading } = useAuth()
 
   if (loading) {
     return (
@@ -19,7 +18,7 @@ export default function OwnerDashboardRoute() {
     return <Navigate to="/login" state={{ from: '/portal/owner' }} replace />
   }
 
-  if (!isOwnerEmail(user.email)) {
+  if (!access?.isOwner) {
     return <Navigate to="/portal" replace />
   }
 

@@ -2,11 +2,10 @@ import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { isOwnerEmail, isColleagueEmail } from '../lib/roles'
 import PageHeader from '../components/PageHeader'
 
 export default function Portal() {
-  const { user, signOut, loading } = useAuth()
+  const { user, access, signOut, loading } = useAuth()
 
   if (loading) {
     return (
@@ -16,11 +15,11 @@ export default function Portal() {
     )
   }
 
-  if (user && isOwnerEmail(user.email)) {
+  if (user && access?.isOwner) {
     return <Navigate to="/portal/owner" replace />
   }
 
-  if (user && isColleagueEmail(user.email)) {
+  if (user && access?.isSales) {
     return <Navigate to="/portal/sales" replace />
   }
 

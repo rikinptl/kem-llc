@@ -10,11 +10,11 @@ import {
   auth,
   db,
   googleProvider,
-  isEmailAllowed,
   isFirebaseConfigured,
 } from '../lib/firebase'
 import { friendlyAuthError, shouldHandleRedirectResult } from '../lib/authSignIn'
 import { signInWithGoogleCredential } from '../lib/googleSignIn'
+import { fetchPortalSession } from '../lib/portalSession'
 
 const AuthContext = createContext(null)
 
@@ -40,6 +40,7 @@ async function persistUserProfile(firebaseUser) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [access, setAccess] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -81,19 +82,35 @@ export function AuthProvider({ children }) {
       window.clearTimeout(timeout)
       setError(null)
 
-      if (firebaseUser?.email && !isEmailAllowed(firebaseUser.email)) {
-        await firebaseSignOut(auth)
+      if (!firebaseUser) {
         setUser(null)
-        setError('This Google account is not authorized for KEM.')
+        setAccess(null)
         setLoading(false)
         return
       }
 
-      setUser(firebaseUser)
-      setLoading(false)
-
-      if (firebaseUser) {
+      try {
+        const session = await fetchPortalSession(firebaseUser)
+        if (!active) return
+        setUser(firebaseUser)
+        setAccess(session)
         persistUserProfile(firebaseUser)
+      } catch (err) {
+        if (!active) return
+        await firebaseSignOut(auth)
+        setUser(null)
+        setAccess(null)
+        if (err?.status === 403) {
+          setError(
+            err.message === 'Email verification required'
+              ? 'Verify this Google account email before signing in.'
+              : 'This Google account is not authorized for KEM.'
+          )
+        } else {
+          setError('Unable to verify portal access. Please try again.')
+        }
+      } finally {
+        if (active) setLoading(false)
       }
     })
 
@@ -136,18 +153,20 @@ export function AuthProvider({ children }) {
     if (!auth) return
     await firebaseSignOut(auth)
     setUser(null)
+    setAccess(null)
   }
 
   const value = useMemo(
     () => ({
       user,
+      access,
       loading,
       error,
       signInWithGoogle,
       signOut,
       isConfigured: isFirebaseConfigured,
     }),
-    [user, loading, error]
+    [user, access, loading, error]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

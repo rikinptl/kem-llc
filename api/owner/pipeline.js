@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   if (rejectDisallowedOrigin(req, res)) return
 
   const ip = getClientIp(req)
-  const rate = checkRateLimit(`owner-pipeline:${ip}`, { windowMs: 60 * 1000, max: 30 })
+  const rate = await checkRateLimit(`owner-pipeline:${ip}`, { windowMs: 60 * 1000, max: 30 })
   if (!rate.ok) {
     res.setHeader('Retry-After', String(rate.retryAfter))
     return res.status(429).json({ error: 'Too many requests. Please try again later.' })
@@ -51,6 +51,7 @@ export default async function handler(req, res) {
     return res.status(200).json(result)
   } catch (error) {
     console.error('Owner pipeline error:', error)
-    return res.status(500).json({ error: error.message || 'Failed to update pipeline' })
+    const message = req.method === 'GET' ? 'Failed to load pipeline' : 'Failed to update pipeline'
+    return res.status(500).json({ error: message })
   }
 }
