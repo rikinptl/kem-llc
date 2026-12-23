@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import KemLogo from './KemLogo'
 
 /** Hide after load, or fallback so a stuck resource can't block the site forever */
 const FALLBACK_HIDE_MS = 2200
@@ -66,15 +67,13 @@ const Preloader = () => {
         aria-busy={isVisible}
         aria-hidden={!isVisible}
       >
-        <motion.span
-          className="font-display font-extrabold tracking-tight text-slate-900"
-          style={{ fontSize: 'clamp(2.5rem, 8vw, 4.5rem)' }}
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
-          KEM
-        </motion.span>
+          <KemLogo className="h-10 w-auto sm:h-12" />
+        </motion.div>
       </motion.div>
     </AnimatePresence>
   )

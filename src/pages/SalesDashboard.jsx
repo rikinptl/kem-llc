@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { isOwnerEmail } from '../lib/roles'
 import SalesQueuePanel from '../components/sales/SalesQueuePanel'
+import KemLogo from '../components/KemLogo'
 
 export default function SalesDashboard() {
   const { user, signOut } = useAuth()
@@ -12,6 +13,7 @@ export default function SalesDashboard() {
       <div className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-start justify-between gap-2">
           <div>
+            <KemLogo className="mb-1.5 h-6 w-auto" />
             <p className="text-xs font-bold tracking-[0.18em] uppercase text-kem-accent">Sales</p>
             <p className="text-xs text-slate-500 mt-0.5 truncate max-w-[200px]">{user?.email}</p>
           </div>
