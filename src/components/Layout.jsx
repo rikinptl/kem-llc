@@ -34,6 +34,15 @@ const Layout = () => {
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       const lenis = lenisRef.current
+      const hashTarget = location.hash ? document.querySelector(location.hash) : null
+      if (hashTarget) {
+        if (lenis) {
+          lenis.scrollTo(hashTarget, { immediate: true, offset: -96 })
+        } else {
+          hashTarget.scrollIntoView()
+        }
+        return
+      }
       if (lenis) {
         lenis.scrollTo(0, { immediate: true })
       } else {
@@ -41,7 +50,7 @@ const Layout = () => {
       }
     })
     return () => cancelAnimationFrame(id)
-  }, [location.pathname])
+  }, [location.pathname, location.hash])
 
   return (
     <div className="min-h-screen bg-white text-slate-900 landing-page premium-shell">

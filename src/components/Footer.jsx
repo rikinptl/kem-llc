@@ -7,6 +7,7 @@ const COLUMNS = [
     links: [
       { to: '/solutions', label: 'Solutions' },
       { to: '/infrastructure', label: 'Infrastructure' },
+      { to: '/services', label: 'Services & Products' },
       { to: '/case-studies', label: 'Case studies' },
     ],
   },
