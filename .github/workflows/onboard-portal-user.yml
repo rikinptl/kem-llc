@@ -1,7 +1,7 @@
 name: Onboard portal user
 
 # Add or remove an owner/colleague by email. Reads/writes Vercel env vars and redeploys.
-# Access lists are NOT stored in git — only in Vercel (and GitHub Secrets as backup).
+# Access lists are NOT stored in git, only in Vercel (and GitHub Secrets as backup).
 #
 # Who can run: PORTAL_WORKFLOW_ACTORS repo variable (default: rikinptl).
 #
@@ -83,7 +83,7 @@ jobs:
             echo ""
             echo "- **Action:** ${{ inputs.action }}"
             echo "- **Role:** ${{ inputs.role }}"
-            echo "- **Email:** (updated on Vercel — not logged here)"
+            echo "- **Email:** (updated on Vercel, not logged here)"
             echo ""
             echo "**Counts after change:**"
             echo '```json'

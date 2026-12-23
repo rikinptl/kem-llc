@@ -62,7 +62,7 @@ export default function OwnerMarketGrid({ coverage }) {
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500">{formatRelative(cell.lastRunAt)}</span>
                   <StatusPill
-                    value={cell.lastRunStatus || '—'}
+                    value={cell.lastRunStatus || '-'}
                     kind={statusKind(cell.lastRunStatus, 'run')}
                   />
                 </div>

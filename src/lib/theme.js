@@ -1,4 +1,4 @@
-/** Dark surfaces — slate/blue only, never green */
+/** Dark surfaces: slate/blue only, never green */
 export const DARK_PANEL =
   'bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white border border-white/10'
 

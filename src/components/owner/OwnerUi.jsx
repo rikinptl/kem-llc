@@ -10,7 +10,7 @@ const STYLES = {
 export function StatusPill({ value, kind = 'neutral' }) {
   return (
     <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STYLES[kind] || STYLES.neutral}`}>
-      {value || '—'}
+      {value || '-'}
     </span>
   )
 }

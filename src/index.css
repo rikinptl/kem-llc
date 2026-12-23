@@ -101,7 +101,7 @@
   opacity: 1;
 }
 
-/* Jetstream-inspired ambience (patterns only—not template content) */
+/* Jetstream-inspired ambience (patterns only, not template content) */
 .jetstream-soft-grid {
   background-image: radial-gradient(
     circle at 1px 1px,
@@ -293,7 +293,7 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-/* Premium polish — cursor, grain, restrained motion */
+/* Premium polish: cursor, grain, restrained motion */
 .premium-shell {
   isolation: isolate;
 }

@@ -14,7 +14,7 @@ const BusinessTrust = () => (
           className="text-[clamp(1.75rem,4vw,2.75rem)] mb-6"
         />
         <RevealFade className="text-slate-600 text-lg leading-relaxed max-w-md" delay={0.1}>
-          From fast-moving startups to regulated enterprises—we match pace, compliance, and clarity to how you
+          From fast-moving startups to regulated enterprises, we match pace, compliance, and clarity to how you
           actually work.
         </RevealFade>
       </div>

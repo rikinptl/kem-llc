@@ -8,7 +8,7 @@ const CaseStudies = () => (
   <div className="landing-page">
     <PageHeader
       title="Case studies"
-      subtitle="Real workarounds and innovations from client engagements—anonymized, but the problems and fixes are genuine."
+      subtitle="Real workarounds and innovations from client engagements, anonymized, but the problems and fixes are genuine."
       bg="stone"
     />
 
@@ -24,7 +24,7 @@ const CaseStudies = () => (
         <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 py-14 md:py-20">
           <p className="text-kem-accent-light text-xs font-bold uppercase tracking-[0.2em] mb-3">How we solve hard problems</p>
           <p className="text-white/90 text-lg md:text-xl max-w-2xl leading-relaxed font-light">
-            Workarounds that held up in production—and innovations we&apos;d use again on the next engagement.
+            Workarounds that held up in production, and innovations we&apos;d use again on the next engagement.
           </p>
         </div>
       </div>
@@ -47,7 +47,7 @@ const CaseStudies = () => (
       <div className="max-w-2xl mx-auto">
         <h2 className="font-display font-extrabold text-2xl text-slate-900 mb-4">Have a problem worth documenting?</h2>
         <p className="text-slate-600 mb-8 leading-relaxed">
-          We take on messy integrations, legacy constraints, and &ldquo;impossible&rdquo; timelines—then write up what worked.
+          We take on messy integrations, legacy constraints, and &ldquo;impossible&rdquo; timelines, then write up what worked.
         </p>
         <Link to="/contact" className="landing-pill-primary">
           Start a conversation

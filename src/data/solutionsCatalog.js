@@ -5,17 +5,17 @@ export const SOLUTION_CATEGORIES = [
     title: 'Managed IT & Support',
     subtitle: 'Proactive ops, help desk, and day-to-day reliability',
     intro:
-      'Full-stack managed services for growing teams—monitoring, patching, and support that keeps endpoints healthy and users unblocked without building an internal NOC.',
+      'Full-stack managed services for growing teams: monitoring, patching, and support that keeps endpoints healthy and users unblocked without building an internal NOC.',
     benefits: [
       { title: '24/7 monitoring & alerting', description: 'RMM, uptime checks, and escalation paths before users notice outages.' },
       { title: 'Help desk (L1–L3)', description: 'Ticket triage, remote support, and on-site dispatch when it matters.' },
-      { title: 'Endpoint management', description: 'Laptops, desktops, mobile—enrolled, secured, and kept current.' },
+      { title: 'Endpoint management', description: 'Laptops, desktops, mobile: enrolled, secured, and kept current.' },
       { title: 'Patch & update management', description: 'OS and third-party patches on a schedule that balances risk and uptime.' },
       { title: 'Asset & lifecycle tracking', description: 'Inventory, warranties, refresh planning, and license compliance.' },
       { title: 'Vendor liaison', description: 'We coordinate ISPs, SaaS vendors, and hardware partners on your behalf.' },
     ],
     ctaTitle: 'Outsource the busywork',
-    ctaBody: 'Flexible SLAs—from business-hours support to follow-the-sun coverage—scaled to your headcount and industry.',
+    ctaBody: 'Flexible SLAs, from business-hours support to follow-the-sun coverage, scaled to your headcount and industry.',
     ctaLabel: 'Talk support scope',
     features: [
       { title: 'Fast response', description: 'Defined SLAs and clear escalation' },
@@ -28,17 +28,17 @@ export const SOLUTION_CATEGORIES = [
     title: 'Cloud & Infrastructure',
     subtitle: 'Migration, architecture, networks, and steady-state ops',
     intro:
-      'Design, migrate, and run cloud and hybrid environments—right-sized for your budget with enterprise-grade reliability.',
+      'Design, migrate, and run cloud and hybrid environments, right-sized for your budget with enterprise-grade reliability.',
     benefits: [
       { title: 'Cloud migration', description: 'Lift-and-shift or refactor paths to AWS, Azure, and Google Cloud.' },
       { title: 'Architecture & landing zones', description: 'Secure multi-account setups, networking, and guardrails from day one.' },
       { title: 'Network design', description: 'LAN/WAN, SD-WAN, VPN, and enterprise Wi-Fi that scales with offices.' },
-      { title: 'Server & virtualization', description: 'VMware, Hyper-V, and cloud compute—provisioned and maintained.' },
+      { title: 'Server & virtualization', description: 'VMware, Hyper-V, and cloud compute, provisioned and maintained.' },
       { title: 'FinOps & cost control', description: 'Right-sizing, reserved capacity, and spend visibility.' },
       { title: 'Hybrid & multi-cloud', description: 'Connect on-prem and cloud without single-vendor lock-in.' },
     ],
     ctaTitle: 'Plan your next migration',
-    ctaBody: 'Assessment, roadmap, and phased cutovers with rollback plans—minimize downtime and surprise invoices.',
+    ctaBody: 'Assessment, roadmap, and phased cutovers with rollback plans to minimize downtime and surprise invoices.',
     ctaLabel: 'Book infrastructure review',
     features: [
       { title: 'Runbooks', description: 'Documented ops for every environment' },
@@ -51,7 +51,7 @@ export const SOLUTION_CATEGORIES = [
     title: 'Cybersecurity & Compliance',
     subtitle: 'Protect data, users, and audit readiness',
     intro:
-      'Security programs sized for growing teams—threat detection, access control, and compliance frameworks without a full in-house SOC.',
+      'Security programs sized for growing teams: threat detection, access control, and compliance frameworks without a full in-house SOC.',
     benefits: [
       { title: 'Security assessments', description: 'Gap analysis, pen tests, and prioritized remediation roadmaps.' },
       { title: 'Firewall & perimeter', description: 'Next-gen firewalls, WAF, and secure remote access.' },
@@ -61,7 +61,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'Security awareness', description: 'Phishing simulations and training for your whole org.' },
     ],
     ctaTitle: 'Close security gaps',
-    ctaBody: 'We align controls to your regulatory reality—finance, retail, SaaS, or other regulated industries—and help you pass audits with evidence.',
+    ctaBody: 'We align controls to your regulatory reality (finance, retail, SaaS, or other regulated industries) and help you pass audits with evidence.',
     ctaLabel: 'Request assessment',
     features: [
       { title: 'Continuous monitoring', description: 'SIEM and log correlation options' },
@@ -76,15 +76,15 @@ export const SOLUTION_CATEGORIES = [
     intro:
       'Ship faster with pipelines, infrastructure as code, and automation that removes manual toil from engineering and operations.',
     benefits: [
-      { title: 'CI/CD pipelines', description: 'GitHub Actions, GitLab CI, Jenkins—build, test, deploy on every merge.' },
+      { title: 'CI/CD pipelines', description: 'GitHub Actions, GitLab CI, Jenkins: build, test, deploy on every merge.' },
       { title: 'Infrastructure as Code', description: 'Terraform, Ansible, and CloudFormation with review gates.' },
-      { title: 'Workflow automation', description: 'Zapier, Power Automate, custom scripts—connect SaaS and internal tools.' },
+      { title: 'Workflow automation', description: 'Zapier, Power Automate, custom scripts: connect SaaS and internal tools.' },
       { title: 'API & middleware', description: 'Integrate CRM, ERP, billing, and legacy systems reliably.' },
       { title: 'Observability', description: 'Prometheus, Grafana, logging, and alerting that engineers trust.' },
       { title: 'Containers & Kubernetes', description: 'Docker, K8s, and managed orchestration for scalable apps.' },
     ],
     ctaTitle: 'Automate repeat work',
-    ctaBody: 'We map your bottlenecks—deployments, provisioning, approvals—and replace them with tested automation.',
+    ctaBody: 'We map your bottlenecks (deployments, provisioning, approvals) and replace them with tested automation.',
     ctaLabel: 'Scope automation',
     features: [
       { title: 'Shorter releases', description: 'Hours, not weeks, to production' },
@@ -97,9 +97,9 @@ export const SOLUTION_CATEGORIES = [
     title: 'Custom Development',
     subtitle: 'Web, mobile, APIs, and legacy modernization',
     intro:
-      'Product-grade software for internal tools, customer portals, and revenue-facing apps—built to maintain, not just launch.',
+      'Product-grade software for internal tools, customer portals, and revenue-facing apps, built to maintain, not just launch.',
     benefits: [
-      { title: 'Web applications', description: 'React, Node, and modern stacks—fast UX and accessible design.' },
+      { title: 'Web applications', description: 'React, Node, and modern stacks with fast UX and accessible design.' },
       { title: 'Mobile apps', description: 'Cross-platform and native options for field and customer use cases.' },
       { title: 'API development', description: 'REST and GraphQL services with auth, rate limits, and versioning.' },
       { title: 'Internal portals & dashboards', description: 'Ops consoles, admin panels, and self-service for your teams.' },
@@ -107,7 +107,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'CRM & ERP integrations', description: 'Salesforce, HubSpot, NetSuite, and custom line-of-business ties.' },
     ],
     ctaTitle: 'Build what off-the-shelf can’t',
-    ctaBody: 'Fixed-scope MVPs or retained engineering—aligned to your roadmap and compliance needs.',
+    ctaBody: 'Fixed-scope MVPs or retained engineering, aligned to your roadmap and compliance needs.',
     ctaLabel: 'Start a build',
     features: [
       { title: 'Outcome-focused', description: 'Metrics defined before code' },
@@ -120,17 +120,17 @@ export const SOLUTION_CATEGORIES = [
     title: 'Data, Backup & Recovery',
     subtitle: 'Databases, BI, BDR, and business continuity',
     intro:
-      'Keep data available, recoverable, and actionable—backups you’ve actually tested and analytics your leaders will use.',
+      'Keep data available, recoverable, and actionable, with backups you’ve actually tested and analytics your leaders will use.',
     benefits: [
-      { title: 'Database administration', description: 'PostgreSQL, MySQL, MongoDB, SQL Server—tuning, replication, upgrades.' },
+      { title: 'Database administration', description: 'PostgreSQL, MySQL, MongoDB, SQL Server: tuning, replication, upgrades.' },
       { title: 'Backup & disaster recovery', description: '3-2-1 strategies, immutable backups, and scheduled restore drills.' },
       { title: 'Business continuity planning', description: 'RTO/RPO targets, failover runbooks, and tabletop exercises.' },
-      { title: 'BI & dashboards', description: 'Power BI, Looker, Metabase—KPIs for ops, finance, and leadership.' },
+      { title: 'BI & dashboards', description: 'Power BI, Looker, Metabase: KPIs for ops, finance, and leadership.' },
       { title: 'ETL & data pipelines', description: 'Ingest, transform, and sync data across SaaS and warehouses.' },
       { title: 'Cloud backup & archival', description: 'Long-term retention and compliance-friendly storage tiers.' },
     ],
     ctaTitle: 'Sleep through backup night',
-    ctaBody: 'We design recovery that matches your risk—not generic one-size-fits-all snapshots.',
+    ctaBody: 'We design recovery that matches your risk, not generic one-size-fits-all snapshots.',
     ctaLabel: 'Review BDR plan',
     features: [
       { title: 'Tested restores', description: 'Regular validation, not set-and-forget' },
@@ -143,10 +143,10 @@ export const SOLUTION_CATEGORIES = [
     title: 'Productivity & Collaboration',
     subtitle: 'Microsoft 365, Google Workspace, and unified comms',
     intro:
-      'Deploy, secure, and support the platforms your teams live in—email, files, meetings, and identity in one coherent stack.',
+      'Deploy, secure, and support the platforms your teams live in: email, files, meetings, and identity in one coherent stack.',
     benefits: [
-      { title: 'Microsoft 365', description: 'Exchange, Teams, SharePoint, Intune—migration, admin, and governance.' },
-      { title: 'Google Workspace', description: 'Gmail, Drive, Meet—setup, security, and lifecycle management.' },
+      { title: 'Microsoft 365', description: 'Exchange, Teams, SharePoint, Intune: migration, admin, and governance.' },
+      { title: 'Google Workspace', description: 'Gmail, Drive, Meet: setup, security, and lifecycle management.' },
       { title: 'Email security', description: 'SPF/DKIM/DMARC, anti-phishing, and DLP policies.' },
       { title: 'Identity & provisioning', description: 'SSO, SCIM, and joiner-mover-leaver automation.' },
       { title: 'VoIP & UCaaS', description: 'Cloud phone systems integrated with CRM and help desk.' },
@@ -166,7 +166,7 @@ export const SOLUTION_CATEGORIES = [
     title: 'AI Agents & Copilots',
     subtitle: 'Autonomous agents that work inside your tools',
     intro:
-      'Deploy AI agents that don’t just chat—they take action: book meetings, update CRMs, resolve tickets, and orchestrate multi-step workflows with human oversight built in.',
+      'Deploy AI agents that don’t just chat. They take action: book meetings, update CRMs, resolve tickets, and orchestrate multi-step workflows with human oversight built in.',
     benefits: [
       { title: 'Autonomous AI agents', description: 'Task-oriented agents that use your APIs and SaaS tools to complete work end-to-end.' },
       { title: 'Customer support agents', description: 'Resolve FAQs, create tickets, and escalate complex cases with full conversation context.' },
@@ -174,7 +174,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'Sales & SDR agents', description: 'Outbound follow-up, lead qualification, and meeting booking synced to your pipeline.' },
       { title: 'Internal copilots', description: 'Slack, Teams, and web copilots trained on SOPs, HR policies, and internal knowledge.' },
       { title: 'Multi-agent orchestration', description: 'Specialist agents that hand off research, approval, and execution steps in one flow.' },
-      { title: 'Tool & CRM integrations', description: 'Salesforce, HubSpot, Zendesk, calendars, and custom APIs—agents act where data lives.' },
+      { title: 'Tool & CRM integrations', description: 'Salesforce, HubSpot, Zendesk, calendars, and custom APIs. Agents act where data lives.' },
       { title: 'Human-in-the-loop', description: 'Approval gates, confidence thresholds, and seamless escalation to your team.' },
     ],
     ctaTitle: 'Agents that ship, not slide decks',
@@ -191,7 +191,7 @@ export const SOLUTION_CATEGORIES = [
     title: 'AI Solutions & Platforms',
     subtitle: 'RAG, custom models, document AI, and production ML',
     intro:
-      'Beyond chatbots—enterprise AI you can sell internally: knowledge systems, document processing, predictive models, and LLM features embedded in your products.',
+      'Beyond chatbots: enterprise AI you can sell internally, including knowledge systems, document processing, predictive models, and LLM features embedded in your products.',
     benefits: [
       { title: 'RAG & knowledge bases', description: 'Searchable AI over wikis, PDFs, and tickets with cited, trustworthy answers.' },
       { title: 'Custom LLM & fine-tuning', description: 'Prompt systems, fine-tuned models, and evals tuned to your domain and compliance needs.' },
@@ -203,7 +203,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'MLOps & deployment', description: 'Pipeline CI/CD for models, A/B tests, rollback, and cost-aware inference at scale.' },
     ],
     ctaTitle: 'Production AI, not experiments',
-    ctaBody: 'From proof-of-concept to hosted inference—we own architecture, security review, and handoff to your ops team.',
+    ctaBody: 'From proof-of-concept to hosted inference, we own architecture, security review, and handoff to your ops team.',
     ctaLabel: 'Discuss AI build',
     features: [
       { title: 'Secure by design', description: 'Private data stays in your boundary' },
@@ -216,7 +216,7 @@ export const SOLUTION_CATEGORIES = [
     title: 'AI Workflow Automation',
     subtitle: 'Chatbots, RPA, and intelligent process automation',
     intro:
-      'Combine classic automation with AI—bots that understand context, plus RPA that eliminates repetitive clicks across finance, ops, and support.',
+      'Combine classic automation with AI: bots that understand context, plus RPA that eliminates repetitive clicks across finance, ops, and support.',
     benefits: [
       { title: 'AI chatbots', description: 'Website, WhatsApp, and in-app bots with natural language and CRM handoff.' },
       { title: 'RPA & process bots', description: 'Automate data entry, reconciliations, approvals, and scheduled report generation.' },
@@ -226,7 +226,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'Alerting & summarization', description: 'Daily digests, incident summaries, and exec briefs from your operational data.' },
     ],
     ctaTitle: 'Automate the boring parts',
-    ctaBody: 'We map high-volume, rules-heavy tasks first—quick wins that fund the next AI initiative.',
+    ctaBody: 'We map high-volume, rules-heavy tasks first: quick wins that fund the next AI initiative.',
     ctaLabel: 'Find automation wins',
     features: [
       { title: 'Fast ROI', description: 'Target tasks with clear hour savings' },
@@ -239,7 +239,7 @@ export const SOLUTION_CATEGORIES = [
     title: 'Digital Presence & Growth',
     subtitle: 'Websites, SEO, reviews, and brand touchpoints',
     intro:
-      'Customer-facing digital assets that convert—sites, reputation, and visibility managed like the rest of your IT stack.',
+      'Customer-facing digital assets that convert: sites, reputation, and visibility managed like the rest of your IT stack.',
     benefits: [
       { title: 'Business & portfolio websites', description: 'Professional, responsive sites with CMS you can update.' },
       { title: 'E-commerce & portals', description: 'Shopify, WooCommerce, and custom checkout experiences.' },
@@ -249,7 +249,7 @@ export const SOLUTION_CATEGORIES = [
       { title: 'Marketing analytics', description: 'GA4, conversion tracking, and funnel reporting.' },
     ],
     ctaTitle: 'Look as sharp as you operate',
-    ctaBody: 'From single-location shops to multi-branch brands—we align web and reputation to how you sell.',
+    ctaBody: 'From single-location shops to multi-branch brands, we align web and reputation to how you sell.',
     ctaLabel: 'Get digital quote',
     features: [
       { title: 'Mobile-first', description: 'Fast on every device' },

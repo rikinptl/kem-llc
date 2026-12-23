@@ -32,7 +32,7 @@ if [[ -f "$ROOT/.env.local" ]]; then
 fi
 
 OWNER_BLOCK="
-# ── Owner dashboard (server-side — Vercel + local vercel dev) ───────────────
+# -- Owner dashboard (server-side: Vercel + local vercel dev) ---------------
 "
 
 OWNER_EMAILS_CSV="kem.sales.us@gmail.com,rikinpatel03@gmail.com"
@@ -115,7 +115,7 @@ if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
   gh secret set DEPLOY_ORG --body "kem-llc" --repo "$REPO"
   echo "GitHub secrets updated."
 else
-  echo "WARN: gh not authenticated — skipped GitHub secrets"
+  echo "WARN: gh not authenticated. Skipped GitHub secrets"
 fi
 
 echo "Done. Run ./scripts/sync-vercel-env.sh to push server-side vars to Vercel."

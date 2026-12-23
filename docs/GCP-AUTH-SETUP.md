@@ -1,4 +1,4 @@
-# KEM — Google Sign-In (GCP + Firebase)
+# KEM Google Sign-In (GCP + Firebase)
 
 ## One-time: log in to Google Cloud
 

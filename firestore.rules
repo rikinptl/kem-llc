@@ -10,7 +10,7 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // User profile — read/write own doc only
+    // User profile: read/write own doc only
     match /users/{userId} {
       allow read: if isSelf(userId);
       allow create: if isSelf(userId)

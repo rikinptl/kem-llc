@@ -7,7 +7,7 @@ import { fadeTransition } from '../../lib/motion'
 const STORIES = [
   {
     tag: 'Logistics',
-    quote: 'Our drivers finally had an app that worked offline—and dispatch stopped living on phone calls.',
+    quote: 'Our drivers finally had an app that worked offline, and dispatch stopped living on phone calls.',
     name: 'VP Operations, regional fleet operator',
     bg: 'bg-kem-sky',
   },
@@ -19,7 +19,7 @@ const STORIES = [
   },
   {
     tag: 'Retail',
-    quote: 'Workflow automation paid for itself in the first quarter—clear ROI, no fluff.',
+    quote: 'Workflow automation paid for itself in the first quarter. Clear ROI, no fluff.',
     name: 'Head of digital',
     bg: 'bg-kem-sky-deep',
   },

@@ -67,7 +67,7 @@ const InfrastructureProcess = () => (
           How we deliver infrastructure work
         </h2>
         <p className="text-slate-500 max-w-xl mx-auto">
-          From first assessment to steady-state ops—structured, documented, and built to hand off to your team when ready.
+          From first assessment to steady-state ops: structured, documented, and built to hand off to your team when ready.
         </p>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
@@ -107,7 +107,7 @@ const InfrastructureCatalog = () => (
           Ready for an infrastructure review?
         </h2>
         <p className="text-slate-600 mb-8 leading-relaxed">
-          We&apos;ll walk your current stack, flag risks, and outline a phased plan—no obligation to rip everything out
+          We&apos;ll walk your current stack, flag risks, and outline a phased plan, with no obligation to rip everything out
           on day one.
         </p>
         <Link to="/contact" className="landing-pill-primary">

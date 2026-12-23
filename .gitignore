@@ -33,5 +33,5 @@ server/.env
 kem-astro/
 .vercel
 
-# Portal access lists (live data in Vercel env — never commit real emails)
+# Portal access lists (live data in Vercel env; never commit real emails)
 config/portal-access.json

@@ -94,7 +94,7 @@ export default function Services() {
     <div className="landing-page bg-white text-kem-ink">
       <PageHeader
         title="Services & Products"
-        subtitle="KEM LLC brands and products for local businesses — AI workflows that keep customer conversations moving, and a simpler way to find and bid on federal contracts."
+        subtitle="KEM LLC brands and products for local businesses: AI workflows that keep customer conversations moving, and a simpler way to find and bid on federal contracts."
       />
 
       <section className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-20">
@@ -119,7 +119,7 @@ export default function Services() {
             <p className="font-mono text-[13px] uppercase tracking-[0.16em] text-kem-accent">Product</p>
             <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">BidBeacon</h2>
             <p className="mt-3 text-sm leading-relaxed text-kem-muted">
-              Government contracts, made simple — for everyday small businesses.
+              Government contracts, made simple for everyday small businesses.
             </p>
             <p className="mt-6 text-sm font-semibold text-kem-accent">
               Explore <span className="inline-block transition group-hover:translate-x-0.5">→</span>
@@ -141,7 +141,7 @@ export default function Services() {
           <p className="mt-6 max-w-3xl leading-relaxed text-kem-muted">
             Shantam Labs, a brand of KEM LLC, builds done-for-you AI workflows for local businesses that handle
             missed-call text back, Instagram and WhatsApp replies, bookings, Google review replies, fast job quotes,
-            and unpaid invoice reminders — connected to the apps they already use, with 1-tap human approval before
+            and unpaid invoice reminders, connected to the apps they already use, with 1-tap human approval before
             important steps go out.
           </p>
 
@@ -184,7 +184,7 @@ export default function Services() {
           </p>
           <p className="mt-6 max-w-3xl leading-relaxed text-kem-muted">
             Find active federal contracts on SAM.gov, scan 50-page solicitation PDFs in seconds, and get a
-            ready-to-send pitch — built for everyday small businesses.
+            ready-to-send pitch, built for everyday small businesses.
           </p>
 
           <div className="mt-10 rounded-2xl border border-slate-900/10 bg-kem-sky p-6 md:p-8">
@@ -212,7 +212,7 @@ export default function Services() {
           </ol>
 
           <LinkPills links={BIDBEACON_LINKS} primaryHref="https://bidbeacon.us" />
-          <p className="mt-4 text-sm text-kem-muted">Start a 7-day free trial — no card needed.</p>
+          <p className="mt-4 text-sm text-kem-muted">Start a 7-day free trial. No card needed.</p>
 
           <p className="mt-10 max-w-3xl rounded-2xl border border-slate-900/10 bg-kem-sky px-5 py-4 text-sm leading-relaxed text-kem-muted">
             BidBeacon is an independent product. It is not affiliated with or endorsed by SAM.gov, GSA, or any U.S.
@@ -227,7 +227,7 @@ export default function Services() {
             Need something scoped to your team?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[#93a6bd]">
-            Talk with KEM about automation, infrastructure, and software — or start with Shantam Labs or BidBeacon.
+            Talk with KEM about automation, infrastructure, and software, or start with Shantam Labs or BidBeacon.
           </p>
           <Link
             to="/contact"

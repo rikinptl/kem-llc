@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wrapper for Firebase MCP — loads ADC + optional .env.local (FIREBASE_TOKEN)
+# Wrapper for Firebase MCP. Loads ADC + optional .env.local (FIREBASE_TOKEN)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LOCAL_ENV_PATH = path.join(ROOT, '.env.local')
 
-/** Never start onboarding from an empty owner list — avoids wiping production access. */
+/** Never start onboarding from an empty owner list. This avoids wiping production access. */
 export const BOOTSTRAP_OWNERS = ['kem.sales.us@gmail.com', 'rikinpatel03@gmail.com']
 
 export function normalizeEmail(email) {
@@ -50,7 +50,7 @@ function parseEnvFile(content) {
 
 export function loadConfigFromLocalEnv() {
   if (!fs.existsSync(LOCAL_ENV_PATH)) {
-    throw new Error('Missing .env.local — run ./scripts/sync-owner-env.sh or set Vercel credentials for remote access')
+    throw new Error('Missing .env.local. Run ./scripts/sync-owner-env.sh or set Vercel credentials for remote access')
   }
   return loadConfigFromEnvMap(parseEnvFile(fs.readFileSync(LOCAL_ENV_PATH, 'utf8')))
 }
@@ -79,7 +79,7 @@ export function saveConfigToLocalEnv(data) {
 
   const block = [
     '',
-    '# Portal access (local only — production source of truth is Vercel env)',
+    '# Portal access (local only; production source of truth is Vercel env)',
     `OWNER_EMAILS=${env.OWNER_EMAILS}`,
     `COLLEAGUE_EMAILS=${env.COLLEAGUE_EMAILS}`,
     `VITE_OWNER_EMAILS=${env.VITE_OWNER_EMAILS}`,
@@ -129,7 +129,7 @@ export function applyPortalUserChange(data, email, role, action) {
       if (!next.owners.includes(normalized)) next.owners.push(normalized)
     } else {
       if (next.owners.includes(normalized)) {
-        throw new Error(`${normalized} is already an owner — remove owner access first if demoting`)
+        throw new Error(`${normalized} is already an owner. Remove owner access first if demoting`)
       }
       if (!next.colleagues.includes(normalized)) next.colleagues.push(normalized)
     }
