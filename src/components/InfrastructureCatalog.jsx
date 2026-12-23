@@ -10,7 +10,6 @@ import {
   INFRA_STATS,
   INFRA_PROCESS,
 } from '../data/infrastructureCatalog'
-import { sectionBgAt } from '../lib/sectionBg'
 import { DARK_SECTION } from '../lib/theme'
 
 const InfrastructureOverview = () => (
@@ -94,11 +93,15 @@ const InfrastructureCatalog = () => (
   <>
     <InfrastructureOverview />
     <InfrastructureStats />
-    {INFRASTRUCTURE_CATEGORIES.map((category, index) => (
-      <div key={category.id} id={category.id} className="scroll-mt-24">
-        <ExpandableServiceSection {...category} bg={sectionBgAt(index)} />
+    <section className="px-6 lg:px-12 pt-10 pb-12 md:pt-12 md:pb-16 bg-white">
+      <div className="max-w-4xl mx-auto space-y-4 md:space-y-5">
+        {INFRASTRUCTURE_CATEGORIES.map((category) => (
+          <div key={category.id} id={category.id} className="scroll-mt-24">
+            <ExpandableServiceSection {...category} compact />
+          </div>
+        ))}
       </div>
-    ))}
+    </section>
     <InfrastructureProcess />
     <TechStack />
     <section className="landing-section bg-kem-sky-deep text-center border-t border-slate-200">
