@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 const NAV_LINKS = [
   { to: '/solutions', label: 'Solutions' },
   { to: '/infrastructure', label: 'Infrastructure' },
+  { to: '/services', label: 'Services & Products' },
   { to: '/case-studies', label: 'Work' },
   { to: '/contact', label: 'Contact' },
 ]
