@@ -21,7 +21,7 @@ const CONTACT_LINKS = [
 ]
 
 const NEXT_STEPS = [
-  'We read every message—no auto-reply maze.',
+  'We read every message. No auto-reply maze.',
   'You hear back within one business day.',
   'First call is discovery, not a hard sell.',
 ]
@@ -47,7 +47,7 @@ const ContactLink = ({ href, label, value, icon: Icon, delay }) => (
 
 const Contact = () => (
   <div className="landing-page">
-    {/* Compact hero — not a full blank band */}
+    {/* Compact hero, not a full blank band */}
     <section className="pt-28 md:pt-32 pb-8 md:pb-10 px-6 lg:px-12 bg-kem-sky border-b border-slate-200">
       <div className="max-w-6xl mx-auto">
         <motion.div
@@ -61,7 +61,7 @@ const Contact = () => (
             Let&apos;s talk about your stack
           </h1>
           <p className="text-slate-600 text-base md:text-lg leading-relaxed">
-            Book a call, send a note, or ring us—whatever&apos;s fastest. We respond within one business day.
+            Book a call, send a note, or ring us, whatever&apos;s fastest. We respond within one business day.
           </p>
         </motion.div>
       </div>
@@ -77,7 +77,7 @@ const Contact = () => (
         </div>
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Sidebar — sticky on desktop */}
+          {/* Sidebar, sticky on desktop */}
           <motion.aside
             className="lg:col-span-4 lg:sticky lg:top-28 space-y-6"
             initial={{ opacity: 0, y: 16 }}
@@ -113,7 +113,7 @@ const Contact = () => (
             </p>
           </motion.aside>
 
-          {/* Form — primary focus, wider column */}
+          {/* Form, primary focus, wider column */}
           <div className="lg:col-span-8">
             <ContactForm showHeader />
           </div>

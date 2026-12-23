@@ -53,7 +53,7 @@ const SolutionsCatalog = () => (
           Not sure where to start?
         </h2>
         <p className="text-white/70 mb-8 leading-relaxed">
-          Most clients begin with a managed IT or cloud assessment—we&apos;ll map priorities and
+          Most clients begin with a managed IT or cloud assessment. We&apos;ll map priorities and
           phase the rest.
         </p>
         <Link to="/contact" className="landing-pill-primary">

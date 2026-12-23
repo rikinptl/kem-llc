@@ -103,6 +103,6 @@ export async function setPipelineEnabled(enabled) {
     message:
       cancelled > 0
         ? `Pipeline paused (cancelled ${cancelled} in-progress run${cancelled === 1 ? '' : 's'})`
-        : 'Pipeline paused — daily scrape and deploy are off',
+        : 'Pipeline paused. Daily scrape and deploy are off',
   }
 }

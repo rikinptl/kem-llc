@@ -54,7 +54,7 @@ export default function OwnerLiveSitesPanel({ leads, aiCost, kemOrg }) {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-slate-900 truncate">{lead.name}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {lead.niche || '—'}
+                    {lead.niche || '-'}
                     {lead.city ? ` · ${lead.city}` : ''}
                     {lead.rating != null && (
                       <span className="ml-2 text-amber-600 inline-flex items-center gap-0.5">
@@ -116,15 +116,15 @@ export default function OwnerLiveSitesPanel({ leads, aiCost, kemOrg }) {
                     </div>
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Site created</dt>
-                      <dd className="mt-1 text-xs text-slate-700">{lead.siteCreatedAt || '—'}</dd>
+                      <dd className="mt-1 text-xs text-slate-700">{lead.siteCreatedAt || '-'}</dd>
                     </div>
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Phone</dt>
-                      <dd className="mt-1 font-mono text-xs text-slate-700">{lead.phone || '—'}</dd>
+                      <dd className="mt-1 font-mono text-xs text-slate-700">{lead.phone || '-'}</dd>
                     </div>
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Address</dt>
-                      <dd className="mt-1 text-xs text-slate-700">{lead.address?.trim() || '—'}</dd>
+                      <dd className="mt-1 text-xs text-slate-700">{lead.address?.trim() || '-'}</dd>
                     </div>
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Est. AI cost</dt>

@@ -33,7 +33,7 @@ function StatPill({ label, value, active, onClick }) {
         onClick ? 'hover:bg-slate-100 transition-colors' : ''
       }`}
     >
-      <p className="text-lg font-display font-bold text-slate-900">{value ?? '—'}</p>
+      <p className="text-lg font-display font-bold text-slate-900">{value ?? '-'}</p>
       <p className="text-[10px] uppercase tracking-wide text-slate-500">{label}</p>
     </Tag>
   )
@@ -256,7 +256,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                 <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5">
                   <h3 className="font-display font-extrabold text-xl leading-tight">{current.name}</h3>
                   <p className="text-white/70 text-sm mt-1">
-                    {current.niche || '—'}
+                    {current.niche || '-'}
                     {current.city ? ` · ${current.city}` : ''}
                   </p>
                   {current.rating != null && (

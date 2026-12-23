@@ -61,7 +61,7 @@ const ScopeWidget = () => {
       </div>
 
       <p className="text-xs text-slate-500 leading-relaxed">
-        Illustrative only—real scope depends on stack, compliance, and integrations. We&apos;ll refine on a call.
+        Illustrative only. Real scope depends on stack, compliance, and integrations. We&apos;ll refine on a call.
       </p>
     </div>
   )

@@ -15,7 +15,7 @@ const MissionBanner = () => (
           <span className="text-kem-accent-light">without friction</span>
         </RevealFade>
         <RevealFade className="text-white/85 text-lg leading-relaxed mb-8 max-w-lg" delay={0.1}>
-          KEM is how ambitious teams ship automation, infrastructure, and software—measured in outcomes, not slide
+          KEM is how ambitious teams ship automation, infrastructure, and software, measured in outcomes, not slide
           decks.
         </RevealFade>
         <RevealFade delay={0.16} y={10}>

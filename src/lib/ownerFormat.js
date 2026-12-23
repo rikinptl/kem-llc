@@ -1,5 +1,5 @@
 export function formatRelative(iso) {
-  if (!iso) return '—'
+  if (!iso) return '-'
   const then = new Date(iso).getTime()
   const diff = Date.now() - then
   const sec = Math.floor(diff / 1000)
@@ -14,7 +14,7 @@ export function formatRelative(iso) {
 }
 
 export function formatDuration(sec) {
-  if (sec == null) return '—'
+  if (sec == null) return '-'
   if (sec < 60) return `${sec}s`
   const m = Math.floor(sec / 60)
   const s = sec % 60
@@ -24,7 +24,7 @@ export function formatDuration(sec) {
 }
 
 export function formatUsd(value) {
-  if (value == null) return '—'
+  if (value == null) return '-'
   return `$${Number(value).toFixed(2)}`
 }
 

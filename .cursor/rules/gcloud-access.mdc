@@ -27,7 +27,7 @@ firebase login
 gcloud auth login --no-launch-browser
 ```
 1. Open the printed Google URL in your browser.
-2. Copy the **one-time verification code** (not a password — do not commit it).
+2. Copy the **one-time verification code** (not a password; do not commit it).
 3. Paste it into the terminal when prompted.
 
 OAuth verification codes expire quickly and are **never** stored in `.env`. They complete CLI login only.
@@ -87,7 +87,7 @@ Useful MCP tools: `firebase_get_environment`, `firebase_get_sdk_config`, `fireba
 | `VITE_FIREBASE_*` | `.env.local` / Vercel | Firebase client config (public keys) |
 | `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER` | `.env.local` | Scripts + API calls |
 | `FIREBASE_WEB_APP_ID` | `.env.local` | Firebase web app reference |
-| `FIREBASE_TOKEN` | `.env.local` optional | Only from `firebase login:ci` — rarely needed |
+| `FIREBASE_TOKEN` | `.env.local` optional | Only from `firebase login:ci`, rarely needed |
 | OAuth verification code | **Never** | One-time; paste at CLI prompt only |
 
 ## Troubleshooting

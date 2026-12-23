@@ -14,12 +14,12 @@ const FEATURES = [
   {
     icon: Server,
     title: 'Observable by design',
-    body: 'Logging, metrics, and runbooks so you know what broke—and why—before users do.',
+    body: 'Logging, metrics, and runbooks so you know what broke, and why, before users do.',
   },
   {
     icon: Lock,
     title: 'Compliance-aware',
-    body: 'We work within HIPAA, SOC2, and enterprise procurement constraints—not around them.',
+    body: 'We work within HIPAA, SOC2, and enterprise procurement constraints, not around them.',
   },
 ]
 
@@ -29,7 +29,7 @@ const SecurityBlock = () => (
       <div className="max-w-2xl mb-14 md:mb-16">
         <DisplayHeadline lines="Disappoint downtime" className="text-[clamp(1.75rem,4vw,2.5rem)] mb-4" />
         <RevealFade className="text-slate-600 text-lg leading-relaxed" delay={0.08}>
-          Resilience isn&apos;t a feature—it&apos;s how we architect every stack we touch.
+          Resilience isn&apos;t a feature. It&apos;s how we architect every stack we touch.
         </RevealFade>
       </div>
 

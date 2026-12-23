@@ -8,7 +8,7 @@ function runModeLabel(run) {
   }
   if (run.runMode === 'single') return 'Single niche'
   if (run.runMode === 'pending') return 'Backfill pending'
-  return '—'
+  return '-'
 }
 
 export default function OwnerRunsTable({ runs }) {
@@ -43,7 +43,7 @@ export default function OwnerRunsTable({ runs }) {
                   </td>
                   <td className="py-3 pr-4 text-xs text-slate-600">{runModeLabel(run)}</td>
                   <td className="py-3 pr-4 text-slate-600">
-                    {run.niche && run.city ? `${run.niche} · ${run.city}` : run.city || '—'}
+                    {run.niche && run.city ? `${run.niche} · ${run.city}` : run.city || '-'}
                   </td>
                   <td className="py-3 pr-4">
                     <StatusPill

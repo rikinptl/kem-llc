@@ -77,26 +77,26 @@ export default function OwnerLeadsTable({ leads }) {
               filtered.map((lead) => (
                 <tr key={`${lead.name}-${lead.phone}`} className="border-b border-slate-50 hover:bg-slate-50/80">
                   <td className="py-3 pr-3 font-medium text-slate-900">{lead.name}</td>
-                  <td className="py-3 pr-3 text-slate-600">{lead.niche || '—'}</td>
-                  <td className="py-3 pr-3 text-slate-600">{lead.city || '—'}</td>
-                  <td className="py-3 pr-3 font-mono text-xs text-slate-600">{lead.phone || '—'}</td>
+                  <td className="py-3 pr-3 text-slate-600">{lead.niche || '-'}</td>
+                  <td className="py-3 pr-3 text-slate-600">{lead.city || '-'}</td>
+                  <td className="py-3 pr-3 font-mono text-xs text-slate-600">{lead.phone || '-'}</td>
                   <td className="py-3 pr-3 max-w-[140px] truncate text-xs text-slate-500" title={lead.address}>
-                    {lead.address?.trim() || '—'}
+                    {lead.address?.trim() || '-'}
                   </td>
                   <td className="py-3 pr-3 text-xs">
                     {lead.rating != null ? (
                       <span className="text-amber-600 font-semibold">{lead.rating}★</span>
                     ) : (
-                      '—'
+                      '-'
                     )}
                   </td>
-                  <td className="py-3 pr-3 text-xs text-slate-600">{lead.reachedOut?.trim() || '—'}</td>
-                  <td className="py-3 pr-3 text-xs text-slate-600">{lead.followUp?.trim() || '—'}</td>
+                  <td className="py-3 pr-3 text-xs text-slate-600">{lead.reachedOut?.trim() || '-'}</td>
+                  <td className="py-3 pr-3 text-xs text-slate-600">{lead.followUp?.trim() || '-'}</td>
                   <td className="py-3 pr-3 max-w-[160px] truncate text-xs text-slate-500" title={lead.comments}>
-                    {lead.comments?.trim() || '—'}
+                    {lead.comments?.trim() || '-'}
                   </td>
                   <td className="py-3 pr-3">
-                    <StatusPill value={lead.scrapedStatus || '—'} kind={statusKind(lead.scrapedStatus, 'scraped')} />
+                    <StatusPill value={lead.scrapedStatus || '-'} kind={statusKind(lead.scrapedStatus, 'scraped')} />
                   </td>
                   <td className="py-3">
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">

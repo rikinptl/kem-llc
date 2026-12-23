@@ -76,7 +76,7 @@ const ContactForm = ({ showHeader = true, className = '' }) => {
               Project details
             </h2>
             <p className="text-slate-500 text-sm mb-6">
-              A few fields—we&apos;ll follow up with next steps, not a generic pitch deck.
+              A few fields. We&apos;ll follow up with next steps, not a generic pitch deck.
             </p>
           </>
         )}
@@ -180,7 +180,7 @@ const ContactForm = ({ showHeader = true, className = '' }) => {
               animate={{ opacity: 1, y: 0 }}
               className="p-3 rounded-xl bg-kem-accent-soft border border-slate-200 text-slate-900 text-sm"
             >
-              Message sent—we&apos;ll be in touch soon.
+              Message sent. We&apos;ll be in touch soon.
             </motion.div>
           )}
 
@@ -190,7 +190,7 @@ const ContactForm = ({ showHeader = true, className = '' }) => {
               animate={{ opacity: 1, y: 0 }}
               className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"
             >
-              Couldn&apos;t send—email{' '}
+              Couldn&apos;t send. Email{' '}
               <a href="mailto:kem.sales.us@gmail.com" className="underline font-medium">
                 kem.sales.us@gmail.com
               </a>{' '}

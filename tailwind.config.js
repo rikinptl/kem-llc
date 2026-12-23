@@ -25,7 +25,7 @@ export default {
         'accent': '#00D4FF',
         'accent-dim': '#00A8CC',
         'accent-glow': 'rgba(0, 212, 255, 0.4)',
-        // Paper & ink — inspired by a clean product site, kept as KEM
+        // Paper & ink, inspired by a clean product site, kept as KEM
         'kem-accent': '#1E56E8',
         'kem-accent-light': '#4D7DF2',
         'kem-accent-soft': '#E7EFFD',

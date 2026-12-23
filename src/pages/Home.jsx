@@ -20,7 +20,7 @@ const STEPS = [
   {
     n: '02',
     title: 'Build',
-    body: 'Automation, infrastructure, and product surfaces — matched to your stack, pace, and compliance. Your team stays in the loop.',
+    body: 'Automation, infrastructure, and product surfaces, matched to your stack, pace, and compliance. Your team stays in the loop.',
   },
   {
     n: '03',
@@ -37,7 +37,7 @@ const CARDS = [
   },
   {
     title: 'Infrastructure that holds',
-    body: 'Cloud, CI/CD, and the plumbing under the product — built to move with you.',
+    body: 'Cloud, CI/CD, and the plumbing under the product, built to move with you.',
     to: '/infrastructure',
   },
   {
@@ -60,7 +60,7 @@ export default function Home() {
             that ship.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-kem-muted">
-            Automation, infrastructure, and software — scoped honestly, built to run, and handed back to the people who own the work.
+            Automation, infrastructure, and software, scoped honestly, built to run, and handed back to the people who own the work.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -93,7 +93,7 @@ export default function Home() {
           Three steps. One loop.
         </h2>
         <p className="mt-4 max-w-xl text-kem-muted">
-          We don’t sell a platform and disappear. Scope, build, ship — then your team runs it.
+          We don’t sell a platform and disappear. Scope, build, ship. Then your team runs it.
         </p>
         <ol className="mt-12 grid gap-4 md:grid-cols-3">
           {STEPS.map((step) => (
@@ -132,7 +132,7 @@ export default function Home() {
               Outcomes, not slide decks.
             </h2>
             <p className="mt-4 max-w-lg text-[#93a6bd]">
-              KEM is how ambitious teams ship automation, infrastructure, and software — measured in systems that stay up, not in hours billed.
+              KEM is how ambitious teams ship automation, infrastructure, and software, measured in systems that stay up, not in hours billed.
             </p>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -149,7 +149,7 @@ export default function Home() {
         <h2 className="font-display text-[clamp(2rem,5vw,4rem)] font-semibold tracking-[-0.03em]">
           Tell us what should stop being manual.
         </h2>
-        <p className="mx-auto mt-4 max-w-lg text-kem-muted">Twenty minutes. Your workflow. A concrete next step — no pitch deck.</p>
+        <p className="mx-auto mt-4 max-w-lg text-kem-muted">Twenty minutes. Your workflow. A concrete next step, no pitch deck.</p>
         <Link
           to="/contact"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-kem-accent px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-12px_rgb(30_86_232/0.5)] hover:bg-[#163bb4]"

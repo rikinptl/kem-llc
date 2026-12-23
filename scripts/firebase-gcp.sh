@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# KEM — Firebase/GCP operations via gcloud (no firebase login required)
+# KEM Firebase/GCP operations via gcloud (no firebase login required)
 set -euo pipefail
 
 export PATH="/opt/homebrew/bin:$PATH"

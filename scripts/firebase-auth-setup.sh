@@ -14,7 +14,7 @@ if [[ -f "$HOME/.config/gcloud/application_default_credentials.json" ]]; then
   echo "  Firebase MCP uses this automatically (via scripts/firebase-mcp.sh)."
 else
   echo "==> Setting up Application Default Credentials (recommended)..."
-  echo "    A browser window will open — sign in with rikinpatel03@gmail.com"
+  echo "    A browser window will open. Sign in with rikinpatel03@gmail.com"
   gcloud auth application-default login
   echo "✓ ADC created."
 fi
@@ -28,7 +28,7 @@ echo "==> Verifying Firebase project access..."
 firebase projects:list --project kem-llc-web 2>/dev/null | grep kem-llc-web || true
 
 echo ""
-echo "Optional — CI token (only if ADC is not enough for MCP):"
+echo "Optional: CI token (only if ADC is not enough for MCP):"
 echo "  firebase login:ci --no-localhost"
 echo "  Then add to .env.local:  FIREBASE_TOKEN=<token>"
 echo "  (Never commit .env.local)"

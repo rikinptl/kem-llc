@@ -17,7 +17,7 @@ export default function OwnerAiPanel({ aiCost, stats }) {
           <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 md:p-8">
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Sites you can still build</p>
             <p className="mt-3 text-5xl font-display font-extrabold text-slate-900">
-              {affordable != null ? `~${affordable.toLocaleString()}` : '—'}
+              {affordable != null ? `~${affordable.toLocaleString()}` : '-'}
             </p>
             <p className="mt-4 text-sm text-slate-600 leading-relaxed">
               {affordable != null ? (
@@ -54,7 +54,7 @@ export default function OwnerAiPanel({ aiCost, stats }) {
               )}
               {budgetCoversPending === false && affordable != null && (
                 <p className="mt-2 text-xs text-amber-700">
-                  Budget covers {affordable} of {pendingDeploy} pending — top up or batch runs.
+                  Budget covers {affordable} of {pendingDeploy} pending. Top up or batch runs.
                 </p>
               )}
             </div>
@@ -73,7 +73,7 @@ export default function OwnerAiPanel({ aiCost, stats }) {
         {aiCost.isAvailable === false && (
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            DeepSeek reports insufficient balance — top up before the next pipeline run.
+            DeepSeek reports insufficient balance. Top up before the next pipeline run.
           </div>
         )}
       </Panel>
@@ -82,12 +82,12 @@ export default function OwnerAiPanel({ aiCost, stats }) {
         <StatCard
           icon={Wallet}
           label="DeepSeek balance"
-          value={aiCost.balanceUsd != null ? formatUsd(aiCost.balanceUsd) : '—'}
+          value={aiCost.balanceUsd != null ? formatUsd(aiCost.balanceUsd) : '-'}
           hint={aiCost.configured ? 'Live API balance' : 'API key not set'}
           accent="text-kem-accent"
         />
-        <StatCard label="Granted credits" value={aiCost.grantedUsd != null ? formatUsd(aiCost.grantedUsd) : '—'} />
-        <StatCard label="Topped up" value={aiCost.toppedUpUsd != null ? formatUsd(aiCost.toppedUpUsd) : '—'} />
+        <StatCard label="Granted credits" value={aiCost.grantedUsd != null ? formatUsd(aiCost.grantedUsd) : '-'} />
+        <StatCard label="Topped up" value={aiCost.toppedUpUsd != null ? formatUsd(aiCost.toppedUpUsd) : '-'} />
         <StatCard
           label="Est. tokens used"
           value={formatTokens(aiCost.estimatedTokens)}

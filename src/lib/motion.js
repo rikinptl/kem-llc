@@ -1,4 +1,4 @@
-/** Shared motion tokens — slow, restrained, editorial */
+/** Shared motion tokens: slow, restrained, editorial */
 export const EASE_OUT = [0.22, 1, 0.36, 1]
 export const EASE_SMOOTH = [0.25, 0.46, 0.45, 0.94]
 

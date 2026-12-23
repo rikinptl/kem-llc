@@ -8,7 +8,7 @@ ENV_FILE="$ROOT/.env.local"
 OUTPUT="/tmp/kem-firebase-login-ci.txt"
 
 echo "=============================================="
-echo "  KEM — Firebase CI token setup"
+echo "  KEM Firebase CI token setup"
 echo "=============================================="
 echo ""
 echo "A browser window will open. Sign in with rikinpatel03@gmail.com"
@@ -46,7 +46,7 @@ if [[ -f "$ENV_FILE" ]]; then
 fi
 
 {
-  echo "# Firebase CLI token (from firebase login:ci — never commit)"
+  echo "# Firebase CLI token (from firebase login:ci; never commit)"
   echo "FIREBASE_TOKEN=${TOKEN}"
   echo ""
   cat "$ENV_FILE" 2>/dev/null || true

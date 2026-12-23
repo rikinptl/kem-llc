@@ -246,7 +246,7 @@ export default function OwnerDashboard() {
 
         {data?.errors?.length > 0 && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 px-5 py-4 mb-6 text-sm">
-            <p className="font-semibold mb-1">Partial data — some sources failed:</p>
+            <p className="font-semibold mb-1">Partial data. Some sources failed:</p>
             <ul className="list-disc list-inside space-y-0.5">
               {data.errors.map((e) => (
                 <li key={e}>{e}</li>
