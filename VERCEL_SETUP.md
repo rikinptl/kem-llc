@@ -65,6 +65,16 @@ npm start
 npm run dev
 ```
 
+### Optional contact pipeline and spam settings
+
+These are optional. The contact form ships without them.
+
+- `GOOGLE_SHEETS_CONTACT_SPREADSHEET_ID`: spreadsheet for inbound website inquiries. If this and `GOOGLE_SERVICE_ACCOUNT_JSON` are set, valid submissions are appended after the notification email. If they are absent, email still sends and the skip is logged.
+- `GOOGLE_SHEETS_CONTACT_SHEET`: tab name for those inquiries. Defaults to `ContactInquiries`.
+- `TURNSTILE_SECRET_KEY` and `VITE_TURNSTILE_SITE_KEY`: reserved hook points for Cloudflare Turnstile. Leave unset unless that work is scheduled. The current form uses a honeypot and a minimum fill-time check instead.
+
+Do not reuse the sales outreach leads sheet for website inquiries.
+
 ## Testing
 
 1. Deploy to Vercel

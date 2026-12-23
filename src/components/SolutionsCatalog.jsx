@@ -5,6 +5,7 @@ import ExpandableServiceSection from './ExpandableServiceSection'
 import ServiceIcon from './ServiceIcon'
 import { SOLUTION_CATEGORIES, SOLUTION_PILLARS } from '../data/solutionsCatalog'
 import { DARK_SECTION } from '../lib/theme'
+import { buildContactHref } from '../lib/contactContext'
 
 const SolutionsOverview = () => (
   <section className="landing-section pt-0 pb-8 md:pb-10 bg-white">
@@ -45,7 +46,7 @@ const SolutionsCatalog = () => (
       <div className="max-w-4xl mx-auto space-y-4 md:space-y-5">
         {SOLUTION_CATEGORIES.map((category) => (
           <div key={category.id} id={category.id} className="scroll-mt-24">
-            <ExpandableServiceSection {...category} compact />
+            <ExpandableServiceSection {...category} compact contactSource="solutions" />
           </div>
         ))}
       </div>
@@ -59,7 +60,10 @@ const SolutionsCatalog = () => (
           Most clients begin with a managed IT or cloud assessment. We&apos;ll map priorities and
           phase the rest.
         </p>
-        <Link to="/contact" className="landing-pill-primary">
+        <Link
+          to={buildContactHref({ topic: 'discovery', source: 'solutions' })}
+          className="landing-pill-primary"
+        >
           Book a discovery call
         </Link>
       </div>

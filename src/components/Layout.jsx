@@ -5,11 +5,16 @@ import Footer from './Footer'
 import Preloader from './Preloader'
 import PremiumCursor from './premium/PremiumCursor'
 import FilmGrain from './premium/FilmGrain'
+import StructuredData from './StructuredData'
+import { ORGANIZATION_JSON_LD } from '../lib/structuredData'
+import { installOutboundTracking } from '../lib/analytics'
 import Lenis from 'lenis'
 
 const Layout = () => {
   const lenisRef = useRef(null)
   const location = useLocation()
+
+  useEffect(() => installOutboundTracking(), [])
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -54,6 +59,7 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 landing-page premium-shell">
+      <StructuredData id="kem-organization-jsonld" data={ORGANIZATION_JSON_LD} />
       <FilmGrain />
       <PremiumCursor />
       <Preloader />

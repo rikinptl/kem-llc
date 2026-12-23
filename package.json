@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "vercel-build": "vite build",
+    "test": "node --test tests/*.test.mjs",
     "portal:show": "node scripts/portal-access.mjs show",
     "portal:add": "node scripts/portal-access.mjs add",
     "portal:sync": "node scripts/sync-portal-access.mjs"

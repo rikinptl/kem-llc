@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check } from 'lucide-react'
 import ServiceIcon from './ServiceIcon'
 import { DARK_PANEL } from '../lib/theme'
+import { buildContactHref } from '../lib/contactContext'
 
 const ExpandableServiceSection = ({
   id,
@@ -17,6 +18,7 @@ const ExpandableServiceSection = ({
   features,
   bg = 'white',
   compact = false,
+  contactSource = 'solutions',
 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const bgClass =
@@ -85,7 +87,10 @@ const ExpandableServiceSection = ({
                       <h4 className="text-xl font-display font-bold mb-2 text-kem-accent-light">{ctaTitle}</h4>
                       <p className="text-white/75 text-sm leading-relaxed">{ctaBody}</p>
                     </div>
-                    <Link to="/contact" className="landing-pill-primary whitespace-nowrap shrink-0">
+                    <Link
+                      to={buildContactHref({ topic: id, source: contactSource })}
+                      className="landing-pill-primary whitespace-nowrap shrink-0"
+                    >
                       {ctaLabel}
                     </Link>
                   </div>
