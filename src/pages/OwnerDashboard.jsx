@@ -256,7 +256,7 @@ export default function OwnerDashboard() {
         )}
 
         {data && tab === 'overview' && <OwnerOverview data={data} />}
-        {data && tab === 'leads' && <OwnerLeadsTable leads={data.leads} />}
+        {data && tab === 'leads' && <OwnerLeadsTable leads={data.leads} onLeadSaved={loadDashboard} />}
         {data && tab === 'sites' && (
           <OwnerLiveSitesPanel leads={data.leads} aiCost={data.aiCost} kemOrg={data.links.kemOrg} />
         )}

@@ -60,7 +60,7 @@ export function StatCard({ label, value, hint, accent = 'text-slate-900', icon: 
 export function FilterPills({ options, value, onChange }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {options.map(({ id, label }) => (
+      {options.map(({ id, label, count }) => (
         <button
           key={id}
           type="button"
@@ -72,8 +72,32 @@ export function FilterPills({ options, value, onChange }) {
           }`}
         >
           {label}
+          {count != null ? ` (${count})` : ''}
         </button>
       ))}
+    </div>
+  )
+}
+
+export function SearchField({ value, onChange, placeholder, id }) {
+  return (
+    <div className="relative w-full">
+      <input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-slate-200 px-4 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-kem-accent/30"
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+        >
+          Clear
+        </button>
+      ) : null}
     </div>
   )
 }

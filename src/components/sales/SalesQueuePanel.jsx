@@ -10,6 +10,13 @@ import {
   Star,
 } from 'lucide-react'
 import { auth } from '../../lib/firebase'
+import {
+  LEAD_STATUSES,
+  countLeadsByStatus,
+  deriveLeadStatus,
+  filterLeads,
+} from '../../lib/portalLeads'
+import LeadNotesPanel from '../portal/LeadNotesPanel'
 
 const FILTERS = [
   { id: 'to_call', label: 'To call' },
@@ -41,6 +48,8 @@ function StatPill({ label, value, active, onClick }) {
 
 export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
   const [filter, setFilter] = useState('to_call')
+  const [status, setStatus] = useState('all')
+  const [query, setQuery] = useState('')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -53,6 +62,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
     reachedOut: '',
     followUp: '',
     decline: false,
+    notes: '',
   })
 
   const fieldId = (name) => (embedded ? `owner-sales-${name}` : name)
@@ -82,12 +92,25 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
     loadQueue()
   }, [loadQueue])
 
-  const queue = data?.queue ?? []
+  const sourceQueue = data?.queue ?? []
+  const searched = useMemo(
+    () => filterLeads(sourceQueue, { query }),
+    [sourceQueue, query]
+  )
+  const counts = useMemo(() => countLeadsByStatus(searched), [searched])
+  const queue = useMemo(
+    () => filterLeads(searched, { status }),
+    [searched, status]
+  )
   const current = queue[index] ?? null
 
   useEffect(() => {
+    setIndex(0)
+  }, [query, status, filter])
+
+  useEffect(() => {
     if (!current) {
-      setForm({ comments: '', reachedOut: '', followUp: '', decline: false })
+      setForm({ comments: '', reachedOut: '', followUp: '', decline: false, notes: '' })
       return
     }
     setForm({
@@ -95,6 +118,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
       reachedOut: current.reachedOut || '',
       followUp: current.followUp || '',
       decline: Boolean(current.decline),
+      notes: current.notes || '',
     })
     setSaveMsg(null)
   }, [current?.rowIndex, current?.name])
@@ -126,12 +150,17 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
           reachedOut: form.reachedOut,
           followUp: form.followUp,
           decline: form.decline,
+          notes: form.notes,
         }),
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Save failed')
 
-      setSaveMsg('Saved to Google Sheet')
+      if (json.skipped?.includes('notes') || json.skipped?.includes('statusHistory')) {
+        setSaveMsg('Saved outreach fields. Add Notes and Status History columns to store the new portal fields.')
+      } else {
+        setSaveMsg('Saved to Google Sheet')
+      }
       await loadQueue()
     } catch (e) {
       setError(e.message || 'Save failed')
@@ -144,6 +173,11 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
   const goNext = () => setIndex((i) => Math.min(queue.length - 1, i + 1))
 
   const contentWidth = embedded ? 'max-w-2xl mx-auto' : 'max-w-lg mx-auto'
+  const currentStatus = current ? deriveLeadStatus(current) : null
+  const statusOptions = [
+    { id: 'all', label: 'All', count: counts.all },
+    ...LEAD_STATUSES.map((item) => ({ ...item, count: counts[item.id] })),
+  ]
 
   return (
     <div className={embedded ? '' : 'px-4 py-4'}>
@@ -163,7 +197,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                 className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                {loading ? 'Refreshing…' : 'Refresh queue'}
+                {loading ? 'Refreshing...' : 'Refresh queue'}
               </button>
             </div>
           )}
@@ -197,7 +231,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
             </div>
           )}
 
-          <div className="flex gap-1 overflow-x-auto pb-1 mb-4">
+          <div className="flex gap-1 overflow-x-auto pb-1 mb-3">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
@@ -208,6 +242,40 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                 }`}
               >
                 {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative mb-3">
+            <input
+              id={fieldId('search')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, location, phone, email, website, notes, or status..."
+              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-kem-accent/30"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+
+          <div className="mb-4 flex flex-wrap gap-2">
+            {statusOptions.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setStatus(item.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  status === item.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {item.label} ({item.count})
               </button>
             ))}
           </div>
@@ -224,10 +292,17 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
             </div>
           )}
 
-          {!loading && queue.length === 0 && (
+          {!loading && sourceQueue.length === 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
               <p className="text-slate-600 font-medium">No leads in this queue</p>
               <p className="text-sm text-slate-400 mt-2">Try another filter or run the pipeline to add live demos.</p>
+            </div>
+          )}
+
+          {!loading && sourceQueue.length > 0 && queue.length === 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+              <p className="text-slate-600 font-medium">No leads match this search or status</p>
+              <p className="text-sm text-slate-400 mt-2">Clear the search or choose All to see the current queue.</p>
             </div>
           )}
 
@@ -236,6 +311,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>
                   {index + 1} of {queue.length}
+                  {currentStatus ? ` · ${currentStatus.label}` : ''}
                 </span>
                 <div className="flex gap-1">
                   <button type="button" onClick={goPrev} disabled={index === 0} className="p-1 rounded disabled:opacity-30">
@@ -281,6 +357,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                   )}
 
                   {current.address?.trim() && <p className="text-sm text-slate-600">{current.address}</p>}
+                  {current.email?.trim() && <p className="text-sm text-slate-600">{current.email}</p>}
 
                   <div className="flex flex-wrap gap-2">
                     {current.liveUrl?.startsWith('http') && (
@@ -366,10 +443,17 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                     value={form.comments}
                     onChange={(e) => setForm((f) => ({ ...f, comments: e.target.value }))}
                     rows={3}
-                    placeholder="Call notes, objections, interest level…"
+                    placeholder="Call notes, objections, interest level..."
                     className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm resize-none"
                   />
                 </div>
+
+                <LeadNotesPanel
+                  idPrefix={fieldId('detail')}
+                  notes={form.notes}
+                  onNotesChange={(value) => setForm((f) => ({ ...f, notes: value }))}
+                  history={current.statusHistory}
+                />
 
                 {saveMsg && <p className="text-sm text-emerald-600 font-medium">{saveMsg}</p>}
 
@@ -380,7 +464,7 @@ export default function SalesQueuePanel({ embedded = false, onStatsChange }) {
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-white font-semibold py-3.5 disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
-                  {saving ? 'Saving…' : 'Save to Google Sheet'}
+                  {saving ? 'Saving...' : 'Save to Google Sheet'}
                 </button>
               </section>
             </div>

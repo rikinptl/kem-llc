@@ -1,4 +1,5 @@
 import { google } from 'googleapis'
+import { planLeadSheetWrites } from '../sales/leadUpdate.js'
 
 const READONLY_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly'
 const READWRITE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets'
@@ -34,24 +35,14 @@ function parseRating(raw) {
   return Number.isFinite(n) && n > 0 ? n : null
 }
 
-function columnLetter(index) {
-  let n = index + 1
-  let s = ''
-  while (n > 0) {
-    const rem = (n - 1) % 26
-    s = String.fromCharCode(65 + rem) + s
-    n = Math.floor((n - 1) / 26)
-  }
-  return s
-}
-
 export function leadKey(name, phone) {
   return `${String(name || '').trim()}::${String(phone || '').trim()}`
 }
 
-function rowToLead(row, col, rowIndex) {
+export function leadFromSheetRow(row, headerRow, rowIndex) {
+  const col = headerIndex(headerRow || [])
   const name = cell(row, col, 'Business Name')
-  if (!name.trim()) return null
+  if (!String(name).trim()) return null
   return {
     rowIndex,
     name,
@@ -68,7 +59,18 @@ function rowToLead(row, col, rowIndex) {
     reachedOut: cell(row, col, 'Reached Out'),
     followUp: cell(row, col, 'Follow up'),
     decline: cell(row, col, 'Decline').trim().toUpperCase() === 'Y',
+    email: cell(row, col, 'Email'),
+    notes: cell(row, col, 'Notes'),
+    statusHistory: cell(row, col, 'Status History'),
   }
+}
+
+function rowToLead(row, col, rowIndex) {
+  const headerRow = []
+  for (const [name, index] of col.entries()) {
+    headerRow[index] = name
+  }
+  return leadFromSheetRow(row, headerRow, rowIndex)
 }
 
 export async function fetchLeadsFromSheet() {
@@ -79,7 +81,7 @@ export async function fetchLeadsFromSheet() {
   const sheets = google.sheets({ version: 'v4', auth })
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId,
-    range: 'Sheet1!A1:O1000',
+    range: 'Sheet1!A1:ZZ1000',
   })
 
   const rows = res.data.values ?? []
@@ -92,11 +94,36 @@ export async function fetchLeadsFromSheet() {
     .filter(Boolean)
 }
 
+async function fetchLeadRow(sheets, spreadsheetId, rowIndex) {
+  const headerRes = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: 'Sheet1!1:1',
+  })
+  const headerRow = headerRes.data.values?.[0] ?? []
+  const rowRes = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: `Sheet1!A${rowIndex}:ZZ${rowIndex}`,
+  })
+  const row = rowRes.data.values?.[0] ?? []
+  return {
+    headerRow,
+    lead: leadFromSheetRow(row, headerRow, rowIndex) || {
+      rowIndex,
+      reachedOut: '',
+      followUp: '',
+      decline: false,
+      statusHistory: '',
+    },
+  }
+}
+
 const SALES_EDITABLE = {
   Comments: 'comments',
   'Reached Out': 'reachedOut',
   Decline: 'decline',
   'Follow up': 'followUp',
+  Notes: 'notes',
+  'Status History': 'statusHistory',
 }
 
 export async function updateLeadOutreach(rowIndex, fields) {
@@ -106,54 +133,33 @@ export async function updateLeadOutreach(rowIndex, fields) {
 
   const auth = getAuth(true)
   const sheets = google.sheets({ version: 'v4', auth })
-
-  const headerRes = await sheets.spreadsheets.values.get({
-    spreadsheetId,
-    range: 'Sheet1!1:1',
-  })
-  const headerRow = headerRes.data.values?.[0] ?? []
-  const col = headerIndex(headerRow)
-
-  const data = []
-
-  if (fields.comments !== undefined && col.has('Comments')) {
-    data.push({
-      range: `Sheet1!${columnLetter(col.get('Comments'))}${rowIndex}`,
-      values: [[String(fields.comments).slice(0, 2000)]],
-    })
-  }
-  if (fields.reachedOut !== undefined && col.has('Reached Out')) {
-    data.push({
-      range: `Sheet1!${columnLetter(col.get('Reached Out'))}${rowIndex}`,
-      values: [[String(fields.reachedOut).slice(0, 200)]],
-    })
-  }
-  if (fields.followUp !== undefined && col.has('Follow up')) {
-    data.push({
-      range: `Sheet1!${columnLetter(col.get('Follow up'))}${rowIndex}`,
-      values: [[String(fields.followUp).slice(0, 200)]],
-    })
-  }
-  if (fields.decline !== undefined && col.has('Decline')) {
-    data.push({
-      range: `Sheet1!${columnLetter(col.get('Decline'))}${rowIndex}`,
-      values: [[fields.decline ? 'Y' : '']],
-    })
-  }
-
-  if (data.length === 0) {
-    throw new Error('No editable columns found in sheet header row')
-  }
-
-  await sheets.spreadsheets.values.batchUpdate({
-    spreadsheetId,
-    requestBody: {
-      valueInputOption: 'USER_ENTERED',
-      data,
-    },
+  const { headerRow, lead } = await fetchLeadRow(sheets, spreadsheetId, rowIndex)
+  const plan = planLeadSheetWrites({
+    headerRow,
+    rowIndex,
+    current: lead,
+    fields,
   })
 
-  return { updated: data.length }
+  if (!plan.ok) {
+    throw new Error(plan.error)
+  }
+
+  if (plan.writes.length > 0) {
+    await sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        valueInputOption: 'USER_ENTERED',
+        data: plan.writes,
+      },
+    })
+  }
+
+  return {
+    updated: plan.writes.length,
+    skipped: plan.skipped,
+    statusHistory: plan.statusHistory,
+  }
 }
 
 export { SALES_EDITABLE }

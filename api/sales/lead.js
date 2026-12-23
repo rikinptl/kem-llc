@@ -1,6 +1,7 @@
 import { verifySalesRequest } from '../../server/lib/verifyAuth.js'
 import { fetchLeadsFromSheet, updateLeadOutreach } from '../../server/lib/sheets/leads.js'
 import { applyCors, checkRateLimit, getClientIp, rejectDisallowedOrigin } from '../../server/lib/security.js'
+import { buildLeadUpdatePayload } from '../../server/lib/sales/leadUpdate.js'
 
 function findLeadRow(leads, name, phone) {
   const nameNorm = String(name || '').trim().toLowerCase()
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
     return res.status(auth.status).json({ error: auth.error })
   }
 
-  const { rowIndex, name, phone, comments, reachedOut, followUp, decline } = req.body || {}
+  const { rowIndex, name, phone, comments, reachedOut, followUp, decline, notes, statusHistory } = req.body || {}
 
   if (!rowIndex && (!name || !phone)) {
     return res.status(400).json({ error: 'rowIndex or name+phone required' })
@@ -59,22 +60,26 @@ export default async function handler(req, res) {
       targetRow = lead.rowIndex
     }
 
-    const payload = {}
-    if (comments !== undefined) payload.comments = comments
-    if (reachedOut !== undefined) payload.reachedOut = reachedOut
-    if (followUp !== undefined) payload.followUp = followUp
-    if (decline !== undefined) payload.decline = Boolean(decline)
-
-    if (Object.keys(payload).length === 0) {
-      return res.status(400).json({ error: 'No fields to update' })
+    const parsed = buildLeadUpdatePayload({
+      comments,
+      reachedOut,
+      followUp,
+      decline,
+      notes,
+      statusHistory,
+    })
+    if (!parsed.ok) {
+      return res.status(400).json({ error: parsed.error })
     }
 
-    await updateLeadOutreach(targetRow, payload)
+    const result = await updateLeadOutreach(targetRow, parsed.payload)
 
     return res.status(200).json({
       success: true,
       rowIndex: targetRow,
-      updated: payload,
+      updated: parsed.payload,
+      skipped: result.skipped ?? [],
+      statusHistory: result.statusHistory ?? parsed.payload.statusHistory ?? null,
     })
   } catch (error) {
     console.error('Sales update error:', error)
