@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Solutions from './pages/Solutions'
@@ -12,8 +12,6 @@ const Services = lazy(() => import('./pages/Services'))
 const AuthBoundary = lazy(() => import('./components/AuthBoundary'))
 const Login = lazy(() => import('./pages/Login'))
 const PortalRoute = lazy(() => import('./pages/PortalRoute'))
-const OwnerDashboardRoute = lazy(() => import('./pages/OwnerDashboardRoute'))
-const SalesDashboardRoute = lazy(() => import('./pages/SalesDashboardRoute'))
 
 function PageFallback() {
   return (
@@ -42,22 +40,10 @@ function AppRoutes() {
           </AuthRoute>
         }
       />
-      <Route
-        path="/portal/sales"
-        element={
-          <AuthRoute>
-            <SalesDashboardRoute />
-          </AuthRoute>
-        }
-      />
-      <Route
-        path="/portal/owner"
-        element={
-          <AuthRoute>
-            <OwnerDashboardRoute />
-          </AuthRoute>
-        }
-      />
+      <Route path="/owner" element={<Navigate to="/portal" replace />} />
+      <Route path="/sales" element={<Navigate to="/portal" replace />} />
+      <Route path="/portal/owner" element={<Navigate to="/portal" replace />} />
+      <Route path="/portal/sales" element={<Navigate to="/portal" replace />} />
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="solutions" element={<Solutions />} />
