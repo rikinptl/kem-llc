@@ -17,6 +17,7 @@ A minimalist, high-end landing page for KEM, an IT automation company, built wit
 - Mathematical grid system (8px/12px base)
 - Generous section padding (100px+)
 - Automatic logo background removal using Canvas API
+- Filterable case studies by service pillar, with contact CTAs that carry topic and source
 
 ## Getting Started
 
@@ -109,7 +110,7 @@ npm test
 
 After Google sign-in, `/portal` shows a client project status view. Admins also get a lightweight admin view on the same route.
 
-Old bookmarks redirect to the portal:
+The Client Project Status Portal lives at `/portal`. Retired dashboard URLs redirect there:
 
 | URL | Destination |
 |-----|-------------|
@@ -126,7 +127,7 @@ Admin access is fail-closed. The UI asks `GET /api/portal/session` for the signe
 - `kem.sales.us@gmail.com`
 - `rikinpatel03@gmail.com`
 
-If you change owner emails in Vercel `OWNER_EMAILS`, update `firestore.rules` to match, then redeploy the rules. Do not put owner emails in `VITE_*` client env vars.
+If you change owner emails in Vercel `OWNER_EMAILS`, update `firestore.rules` to match, then redeploy the rules. Keep owner, colleague, and allow-list emails on the server. Do not set `VITE_OWNER_EMAILS`, `VITE_ALLOWED_EMAILS`, or `VITE_COLLEAGUE_EMAILS`.
 
 ### Data layer (KAN-16 ready)
 
@@ -177,22 +178,18 @@ If Firestore is missing or rules deny access, the portal shows a setup notice in
 ## Project Structure
 
 ```
-kem_llc/
-├── public/
-│   └── images/
-│       └── logo.jpg
+kem-llc/
+├── public/                 Static assets, favicons, sitemap
 ├── src/
-│   ├── components/
-│   │   ├── Navigation.jsx
-│   │   ├── Hero.jsx
-│   │   ├── Philosophy.jsx
-│   │   ├── Features.jsx
-│   │   └── Footer.jsx
-│   ├── utils/
-│   │   └── removeLogoBackground.js
+│   ├── components/         Shared UI, case studies, portal views
+│   ├── data/               Solutions, infrastructure, and case study content
+│   ├── lib/                Portal data, contact context, SEO helpers
+│   ├── pages/              Public routes, including /case-studies and /portal
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css
+├── api/                    Vercel serverless routes
+├── server/                 Contact, portal access, and security helpers
 ├── index.html
 ├── package.json
 ├── tailwind.config.js

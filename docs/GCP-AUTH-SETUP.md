@@ -39,7 +39,7 @@ The script will:
 After `.env.local` is populated:
 
 ```bash
-./scripts/sync-owner-env.sh   # owner dashboard secrets (from rags_2_riches)
+./scripts/sync-owner-env.sh   # portal server secrets such as OWNER_EMAILS
 ./scripts/sync-vercel-env.sh  # push everything to Vercel (production + preview + development)
 vercel --prod                 # redeploy so VITE_* vars are baked into the build
 ```
@@ -51,8 +51,8 @@ Project is linked as `rknptls-projects/kem-llc` → [kemtrade.us](https://kemtra
 | URL | Purpose |
 |-----|---------|
 | `/login` | Google sign-in |
-| `/portal` | Client project status portal (admins also manage projects here) |
-| `/owner`, `/sales` | Redirect to `/portal` |
+| `/portal` | Client Project Status Portal (admins also manage projects here) |
+| `/owner`, `/sales` | Retired dashboard URLs that redirect to `/portal` |
 
 ## OAuth consent screen
 
