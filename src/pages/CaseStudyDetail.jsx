@@ -2,7 +2,10 @@ import React from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, Check } from 'lucide-react'
+import CaseStudyImage from '../components/case-studies/CaseStudyImage'
+import CaseStudyNextSteps from '../components/case-studies/CaseStudyNextSteps'
 import { getCaseStudy } from '../data/caseStudies'
+import { buildContactHref } from '../lib/contactContext'
 
 const TECH_LABELS = {
   python: 'Python',
@@ -29,12 +32,19 @@ const CaseStudyDetail = () => {
     return <Navigate to="/case-studies" replace />
   }
 
+  const contactHref = buildContactHref({ topic: study.pillar, source: 'case-studies' })
+
   return (
     <div className="landing-page">
-      <section className="relative min-h-[42vh] md:min-h-[48vh] flex items-end overflow-hidden">
-        <img
-          src={study.image}
+      <section className="relative min-h-[42vh] md:min-h-[48vh] flex items-end overflow-hidden bg-slate-950">
+        <CaseStudyImage
+          photoId={study.photoId}
           alt={study.imageAlt}
+          width={1600}
+          height={900}
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/30" />
@@ -48,7 +58,7 @@ const CaseStudyDetail = () => {
           </Link>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className="inline-block px-3 py-1 rounded-full bg-kem-accent text-white text-xs font-bold uppercase tracking-wider mb-4">
-              {study.industry}
+              {study.pillarLabel}
             </span>
             <h1 className="font-display font-extrabold text-[clamp(1.75rem,4vw,2.75rem)] text-white leading-tight mb-4 text-balance">
               {study.title}
@@ -69,6 +79,8 @@ const CaseStudyDetail = () => {
                 <img
                   src={`/images/tech-stack/${tech}.svg`}
                   alt=""
+                  width={16}
+                  height={16}
                   className="w-4 h-4 object-contain"
                   onError={(e) => {
                     e.target.style.display = 'none'
@@ -98,7 +110,7 @@ const CaseStudyDetail = () => {
           ))}
 
           <div className="rounded-2xl bg-kem-accent-soft border border-slate-200 p-6 md:p-8 mb-12">
-            <h2 className="font-display font-extrabold text-lg text-slate-900 mb-4">Results</h2>
+            <h2 className="font-display font-extrabold text-lg text-slate-900 mb-4">What changed</h2>
             <ul className="space-y-3">
               {study.outcome.map((item) => (
                 <li key={item} className="flex gap-3 text-slate-700">
@@ -109,16 +121,13 @@ const CaseStudyDetail = () => {
             </ul>
           </div>
 
-          <blockquote className="border-l-[3px] border-kem-accent pl-6 mb-12">
-            <p className="text-slate-900 text-xl font-medium leading-relaxed mb-3">&ldquo;{study.quote}&rdquo;</p>
-            <cite className="text-slate-500 text-sm not-italic">{study.role}</cite>
-          </blockquote>
-
-          <Link to="/contact" className="landing-pill-primary inline-flex">
+          <Link to={contactHref} className="landing-pill-primary inline-flex">
             Discuss a similar project
           </Link>
         </div>
       </section>
+
+      <CaseStudyNextSteps pillar={study.pillar} heading="Ready to talk through a similar project?" />
     </div>
   )
 }
