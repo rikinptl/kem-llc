@@ -51,7 +51,8 @@ Project is linked as `rknptls-projects/kem-llc` → [kemtrade.us](https://kemtra
 | URL | Purpose |
 |-----|---------|
 | `/login` | Google sign-in |
-| `/portal` | Protected area (requires allowed email) |
+| `/portal` | Client project status portal (admins also manage projects here) |
+| `/owner`, `/sales` | Redirect to `/portal` |
 
 ## OAuth consent screen
 

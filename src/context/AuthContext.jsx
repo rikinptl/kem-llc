@@ -10,7 +10,6 @@ import {
   auth,
   db,
   googleProvider,
-  isEmailAllowed,
   isFirebaseConfigured,
 } from '../lib/firebase'
 import { friendlyAuthError, shouldHandleRedirectResult } from '../lib/authSignIn'
@@ -81,10 +80,10 @@ export function AuthProvider({ children }) {
       window.clearTimeout(timeout)
       setError(null)
 
-      if (firebaseUser?.email && !isEmailAllowed(firebaseUser.email)) {
+      if (firebaseUser && !firebaseUser.email) {
         await firebaseSignOut(auth)
         setUser(null)
-        setError('This Google account is not authorized for KEM.')
+        setError('This Google account does not include an email address.')
         setLoading(false)
         return
       }
