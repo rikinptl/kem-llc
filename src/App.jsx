@@ -1,12 +1,14 @@
 import React, { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
+import RouteMetadata from './components/RouteMetadata'
 import Home from './pages/Home'
 import Solutions from './pages/Solutions'
 import InfrastructurePage from './pages/Infrastructure'
 import CaseStudies from './pages/CaseStudies'
 import CaseStudyDetail from './pages/CaseStudyDetail'
 import Contact from './pages/Contact'
+import NotFound from './pages/NotFound'
 
 const Services = lazy(() => import('./pages/Services'))
 const AuthBoundary = lazy(() => import('./components/AuthBoundary'))
@@ -15,7 +17,7 @@ const PortalRoute = lazy(() => import('./pages/PortalRoute'))
 
 function PageFallback() {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center bg-white pt-28">
+    <div className="flex min-h-screen items-center justify-center bg-white pt-28">
       <p className="font-mono text-[13px] uppercase tracking-[0.16em] text-kem-muted">Loading</p>
     </div>
   )
@@ -67,6 +69,7 @@ function AppRoutes() {
             </AuthRoute>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )
@@ -75,6 +78,7 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
+      <RouteMetadata />
       <AppRoutes />
     </BrowserRouter>
   )
