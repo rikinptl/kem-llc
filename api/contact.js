@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (rejectDisallowedOrigin(req, res)) return
 
   const ip = getClientIp(req)
-  const rate = checkRateLimit(`contact:${ip}`, { windowMs: 15 * 60 * 1000, max: 5 })
+  const rate = await checkRateLimit(`contact:${ip}`, { windowMs: 15 * 60 * 1000, max: 5 })
   if (!rate.ok) {
     res.setHeader('Retry-After', String(rate.retryAfter))
     return res.status(429).json({

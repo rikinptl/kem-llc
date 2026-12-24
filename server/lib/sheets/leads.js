@@ -102,7 +102,9 @@ const SALES_EDITABLE = {
 export async function updateLeadOutreach(rowIndex, fields) {
   const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID
   if (!spreadsheetId) throw new Error('GOOGLE_SHEETS_SPREADSHEET_ID is not set')
-  if (!rowIndex || rowIndex < 2) throw new Error('Invalid row index')
+  if (!Number.isInteger(rowIndex) || rowIndex < 2 || rowIndex > 1000) {
+    throw new Error('Invalid row index')
+  }
 
   const auth = getAuth(true)
   const sheets = google.sheets({ version: 'v4', auth })

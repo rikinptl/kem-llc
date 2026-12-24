@@ -90,12 +90,9 @@ jobs:
             node scripts/portal-access.mjs export-env --redact
             echo '```'
             echo ""
-            echo "Production redeploy ran so kemtrade.us picks up new VITE_* allowlists."
+            echo "Production redeploy ran so kemtrade.us picks up server-side allow-list changes."
             echo ""
             echo "**After onboarding:** user signs in at kemtrade.us/login with this Google account."
-            if [ "${{ inputs.role }}" = "owner" ]; then
-              echo "- Owner → /portal/owner"
-            else
-              echo "- Colleague → /portal/sales"
-            fi
+            echo "- After sign-in the user lands on /portal."
+            echo "- Owner emails see the admin tools. Client emails see assigned projects only."
           } >> "$GITHUB_STEP_SUMMARY"

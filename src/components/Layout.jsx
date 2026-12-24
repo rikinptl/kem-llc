@@ -62,12 +62,13 @@ const Layout = () => {
       <StructuredData id="kem-organization-jsonld" data={ORGANIZATION_JSON_LD} />
       <FilmGrain />
       <PremiumCursor />
-      <Preloader />
-      <Navigation />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
+      <Preloader>
+        <Navigation />
+        <main className="min-h-screen">
+          <Outlet />
+        </main>
+        <Footer />
+      </Preloader>
     </div>
   )
 }

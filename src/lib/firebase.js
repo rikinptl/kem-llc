@@ -48,13 +48,3 @@ if (isFirebaseConfigured) {
 }
 
 export { app, auth, db, googleProvider }
-
-import { isAllowedEmail as checkAllowedEmail, getAllowedEmails as getPortalAllowedEmails } from './roles'
-
-export function getAllowedEmails() {
-  return getPortalAllowedEmails()
-}
-
-export function isEmailAllowed(email) {
-  return checkAllowedEmail(email)
-}
