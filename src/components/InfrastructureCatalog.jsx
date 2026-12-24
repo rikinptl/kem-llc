@@ -11,6 +11,7 @@ import {
   INFRA_PROCESS,
 } from '../data/infrastructureCatalog'
 import { DARK_SECTION } from '../lib/theme'
+import { buildContactHref } from '../lib/contactContext'
 
 const InfrastructureOverview = () => (
   <section className="landing-section pt-0 pb-10 md:pb-14 bg-white">
@@ -97,7 +98,7 @@ const InfrastructureCatalog = () => (
       <div className="max-w-4xl mx-auto space-y-4 md:space-y-5">
         {INFRASTRUCTURE_CATEGORIES.map((category) => (
           <div key={category.id} id={category.id} className="scroll-mt-24">
-            <ExpandableServiceSection {...category} compact />
+            <ExpandableServiceSection {...category} compact contactSource="infrastructure" />
           </div>
         ))}
       </div>
@@ -113,7 +114,10 @@ const InfrastructureCatalog = () => (
           We&apos;ll walk your current stack, flag risks, and outline a phased plan, with no obligation to rip everything out
           on day one.
         </p>
-        <Link to="/contact" className="landing-pill-primary">
+        <Link
+          to={buildContactHref({ topic: 'infrastructure-review', source: 'infrastructure' })}
+          className="landing-pill-primary"
+        >
           Book infrastructure review
         </Link>
       </div>

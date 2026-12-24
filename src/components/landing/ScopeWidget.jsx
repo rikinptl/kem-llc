@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRightLeft } from 'lucide-react'
+import { buildContactHref } from '../../lib/contactContext'
 
 const AREAS = [
   { id: 'automation', label: 'Automation', rate: 1 },
@@ -63,6 +65,12 @@ const ScopeWidget = () => {
       <p className="text-xs text-slate-500 leading-relaxed">
         Illustrative only. Real scope depends on stack, compliance, and integrations. We&apos;ll refine on a call.
       </p>
+      <Link
+        to={buildContactHref({ topic: area.id, source: 'scope-widget', timeline: timeline.id })}
+        className="landing-pill-primary mt-5 w-full"
+      >
+        Discuss this scope
+      </Link>
     </div>
   )
 }

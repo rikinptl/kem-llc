@@ -1,6 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import StructuredData from '../components/StructuredData'
+import { SERVICES_JSON_LD } from '../lib/structuredData'
+import { buildContactHref } from '../lib/contactContext'
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' }
 
@@ -57,9 +60,9 @@ const BIDBEACON_LINKS = [
   { href: 'https://bidbeacon.us/#pricing', label: 'Pricing' },
 ]
 
-function ExternalAnchor({ href, className, children }) {
+function ExternalAnchor({ href, className, children, label }) {
   return (
-    <a href={href} className={className} {...EXTERNAL}>
+    <a href={href} className={className} data-cta-label={label} {...EXTERNAL}>
       {children}
     </a>
   )
@@ -74,6 +77,7 @@ function LinkPills({ links, primaryHref }) {
           <ExternalAnchor
             key={link.href}
             href={link.href}
+            label={link.label}
             className={
               primary
                 ? 'inline-flex items-center gap-2 rounded-full bg-kem-accent px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-12px_rgb(30_86_232/0.5)] hover:bg-[#163bb4]'
@@ -92,6 +96,7 @@ function LinkPills({ links, primaryHref }) {
 export default function Services() {
   return (
     <div className="landing-page bg-white text-kem-ink">
+      <StructuredData id="kem-services-jsonld" data={SERVICES_JSON_LD} />
       <PageHeader
         title="Services & Products"
         subtitle="KEM LLC brands and products for local businesses: AI workflows that keep customer conversations moving, and a simpler way to find and bid on federal contracts."
@@ -124,6 +129,20 @@ export default function Services() {
             <p className="mt-6 text-sm font-semibold text-kem-accent">
               Explore <span className="inline-block transition group-hover:translate-x-0.5">→</span>
             </p>
+          </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            to={buildContactHref({ topic: 'shantam-labs', source: 'services' })}
+            className="inline-flex items-center rounded-full border border-slate-900/15 px-5 py-2.5 text-sm font-semibold text-kem-ink hover:bg-kem-sky"
+          >
+            Talk about Shantam Labs
+          </Link>
+          <Link
+            to={buildContactHref({ topic: 'bidbeacon', source: 'services' })}
+            className="inline-flex items-center rounded-full border border-slate-900/15 px-5 py-2.5 text-sm font-semibold text-kem-ink hover:bg-kem-sky"
+          >
+            Talk about BidBeacon
           </Link>
         </div>
       </section>
@@ -170,6 +189,14 @@ export default function Services() {
           </ol>
 
           <LinkPills links={SHANTAM_LINKS} primaryHref="https://shantamlabs.us" />
+          <p className="mt-6">
+            <Link
+              to={buildContactHref({ topic: 'shantam-labs', source: 'services' })}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-kem-accent hover:underline"
+            >
+              Ask KEM about Shantam Labs <span aria-hidden>→</span>
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -213,6 +240,14 @@ export default function Services() {
 
           <LinkPills links={BIDBEACON_LINKS} primaryHref="https://bidbeacon.us" />
           <p className="mt-4 text-sm text-kem-muted">Start a 7-day free trial. No card needed.</p>
+          <p className="mt-4">
+            <Link
+              to={buildContactHref({ topic: 'bidbeacon', source: 'services' })}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-kem-accent hover:underline"
+            >
+              Ask KEM about BidBeacon <span aria-hidden>→</span>
+            </Link>
+          </p>
 
           <p className="mt-10 max-w-3xl rounded-2xl border border-slate-900/10 bg-kem-sky px-5 py-4 text-sm leading-relaxed text-kem-muted">
             BidBeacon is an independent product. It is not affiliated with or endorsed by SAM.gov, GSA, or any U.S.
@@ -230,7 +265,7 @@ export default function Services() {
             Talk with KEM about automation, infrastructure, and software, or start with Shantam Labs or BidBeacon.
           </p>
           <Link
-            to="/contact"
+            to={buildContactHref({ topic: 'scoped-project', source: 'services' })}
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-kem-ink"
           >
             Start a project <span aria-hidden>→</span>
