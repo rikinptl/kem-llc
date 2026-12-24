@@ -121,12 +121,12 @@ Any Google account with an email can sign in. Clients only see projects whose `c
 
 ### Admin emails
 
-Admin access is fail-closed. The UI uses `isOwnerEmail` (`VITE_OWNER_EMAILS`, defaulting to `kem.sales.us@gmail.com` and `rikinpatel03@gmail.com`). Firestore rules grant read/write on all projects and updates only to those same verified emails:
+Admin access is fail-closed. The UI asks `GET /api/portal/session` for the signed-in role. The server checks the Firebase ID token, requires a verified email, and grants admin only when the address is listed in `OWNER_EMAILS`. Firestore rules grant read/write on all projects and updates only to those same verified emails:
 
 - `kem.sales.us@gmail.com`
 - `rikinpatel03@gmail.com`
 
-If you change owner emails in Vercel, update `firestore.rules` to match, then redeploy the rules.
+If you change owner emails in Vercel `OWNER_EMAILS`, update `firestore.rules` to match, then redeploy the rules. Do not put owner emails in `VITE_*` client env vars.
 
 ### Data layer (KAN-16 ready)
 

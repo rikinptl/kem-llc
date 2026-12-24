@@ -28,8 +28,8 @@ function uniqueSorted(list) {
 }
 
 export function loadConfigFromEnvMap(map) {
-  let owners = parseEmailCsv(map.VITE_OWNER_EMAILS || map.OWNER_EMAILS)
-  const colleagues = parseEmailCsv(map.VITE_COLLEAGUE_EMAILS || map.COLLEAGUE_EMAILS)
+  let owners = parseEmailCsv(map.OWNER_EMAILS || map.VITE_OWNER_EMAILS)
+  const colleagues = parseEmailCsv(map.COLLEAGUE_EMAILS || map.VITE_COLLEAGUE_EMAILS)
   if (owners.length === 0) {
     owners = [...BOOTSTRAP_OWNERS]
   }
@@ -82,9 +82,6 @@ export function saveConfigToLocalEnv(data) {
     '# Portal access (local only; production source of truth is Vercel env)',
     `OWNER_EMAILS=${env.OWNER_EMAILS}`,
     `COLLEAGUE_EMAILS=${env.COLLEAGUE_EMAILS}`,
-    `VITE_OWNER_EMAILS=${env.VITE_OWNER_EMAILS}`,
-    `VITE_COLLEAGUE_EMAILS=${env.VITE_COLLEAGUE_EMAILS}`,
-    `VITE_ALLOWED_EMAILS=${env.VITE_ALLOWED_EMAILS}`,
   ]
 
   fs.writeFileSync(LOCAL_ENV_PATH, `${kept.join('\n').replace(/\n+$/, '')}${block.join('\n')}\n`)
@@ -97,12 +94,7 @@ export function saveConfigToLocalEnv(data) {
 export function derivePortalEnv(data) {
   const owners = uniqueSorted(data.owners)
   const colleagues = uniqueSorted(data.colleagues)
-  const allowed = uniqueSorted([...owners, ...colleagues])
-
   return {
-    VITE_OWNER_EMAILS: owners.join(','),
-    VITE_COLLEAGUE_EMAILS: colleagues.join(','),
-    VITE_ALLOWED_EMAILS: allowed.join(','),
     OWNER_EMAILS: owners.join(','),
     COLLEAGUE_EMAILS: colleagues.join(','),
   }

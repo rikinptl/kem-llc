@@ -1,6 +1,7 @@
 import { verifySalesRequest } from '../../server/lib/verifyAuth.js'
 import { fetchLeadsFromSheet, updateLeadOutreach } from '../../server/lib/sheets/leads.js'
 import { applyCors, checkRateLimit, getClientIp, rejectDisallowedOrigin } from '../../server/lib/security.js'
+import { isRowIndexProvided, parseLeadRowIndex } from '../../server/lib/sales/rowIndex.js'
 
 function findLeadRow(leads, name, phone) {
   const nameNorm = String(name || '').trim().toLowerCase()
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
   if (rejectDisallowedOrigin(req, res)) return
 
   const ip = getClientIp(req)
-  const rate = checkRateLimit(`sales-update:${ip}`, { windowMs: 60 * 1000, max: 60 })
+  const rate = await checkRateLimit(`sales-update:${ip}`, { windowMs: 60 * 1000, max: 60 })
   if (!rate.ok) {
     res.setHeader('Retry-After', String(rate.retryAfter))
     return res.status(429).json({ error: 'Too many requests. Please try again later.' })
@@ -43,20 +44,30 @@ export default async function handler(req, res) {
 
   const { rowIndex, name, phone, comments, reachedOut, followUp, decline } = req.body || {}
 
-  if (!rowIndex && (!name || !phone)) {
+  if (!isRowIndexProvided(rowIndex) && (!name || !phone)) {
     return res.status(400).json({ error: 'rowIndex or name+phone required' })
   }
 
   try {
-    let targetRow = rowIndex
+    let targetRow = null
 
-    if (!targetRow) {
+    if (isRowIndexProvided(rowIndex)) {
+      const parsed = parseLeadRowIndex(rowIndex)
+      if (!parsed.ok) {
+        return res.status(400).json({ error: parsed.error })
+      }
+      targetRow = parsed.value
+    } else {
       const leads = await fetchLeadsFromSheet()
       const lead = findLeadRow(leads, name, phone)
       if (!lead) {
         return res.status(404).json({ error: 'Lead not found in sheet' })
       }
-      targetRow = lead.rowIndex
+      const parsedLeadRow = parseLeadRowIndex(lead.rowIndex)
+      if (!parsedLeadRow.ok) {
+        return res.status(400).json({ error: 'rowIndex is out of range' })
+      }
+      targetRow = parsedLeadRow.value
     }
 
     const payload = {}

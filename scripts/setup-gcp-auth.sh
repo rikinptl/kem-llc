@@ -138,7 +138,8 @@ const lines = [
   `VITE_FIREBASE_STORAGE_BUCKET=${sdk.storageBucket || sdk.projectId + '.appspot.com'}`,
   `VITE_FIREBASE_MESSAGING_SENDER_ID=${sdk.messagingSenderId}`,
   `VITE_FIREBASE_APP_ID=${sdk.appId}`,
-  `VITE_ALLOWED_EMAILS=${process.env.ALLOWED_EMAILS || 'kem.sales.us@gmail.com'}`,
+  `OWNER_EMAILS=${process.env.ALLOWED_EMAILS || 'kem.sales.us@gmail.com'}`,
+  `COLLEAGUE_EMAILS=`,
   `GCP_PROJECT_ID=${sdk.projectId}`,
   `BILLING_ALERT_EMAIL=${process.env.BILLING_ALERT_EMAIL || 'kem.sales.us@gmail.com'}`,
 ];

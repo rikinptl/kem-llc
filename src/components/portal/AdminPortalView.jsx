@@ -19,12 +19,14 @@ const EMPTY_PROJECT = {
   deliverablesText: '',
 }
 
-function Field({ label, children }) {
+function Field({ id, label, children }) {
   return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</span>
+    <div className="block min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        {label}
+      </label>
       {children}
-    </label>
+    </div>
   )
 }
 
@@ -148,7 +150,7 @@ export default function AdminPortalView({
           Create a project and add the client Google emails that should see it after sign-in.
         </p>
         <form className="mt-6 grid gap-4" onSubmit={handleCreate}>
-          <ProjectFields form={createForm} onChange={setCreateForm} />
+          <ProjectFields idPrefix="create" form={createForm} onChange={setCreateForm} />
           <button type="submit" disabled={busy} className="landing-pill-primary w-full !py-3 !text-sm sm:w-auto">
             Create project
           </button>
@@ -161,8 +163,9 @@ export default function AdminPortalView({
             <h2 className="font-display text-2xl font-semibold text-kem-ink">Edit project</h2>
             <p className="mt-2 text-sm text-slate-600">Update stage, status, progress, milestones, emails, and links.</p>
           </div>
-          <Field label="Project">
+          <Field id="edit-project-switcher" label="Project">
             <select
+              id="edit-project-switcher"
               className="form-input"
               value={selectedId}
               onChange={(event) => onSelectProject(event.target.value)}
@@ -179,7 +182,7 @@ export default function AdminPortalView({
 
         {selectedProject ? (
           <form className="mt-6 grid gap-4" onSubmit={handleUpdate}>
-            <ProjectFields form={editForm} onChange={setEditForm} />
+            <ProjectFields idPrefix="edit" form={editForm} onChange={setEditForm} />
             <div className="flex flex-wrap gap-3">
               <button type="submit" disabled={busy} className="landing-pill-primary !px-5 !py-3 !text-sm">
                 Save changes
@@ -204,16 +207,18 @@ export default function AdminPortalView({
         <p className="mt-2 text-sm text-slate-600">This appends a note to the selected project timeline.</p>
         {selectedProject ? (
           <form className="mt-6 grid gap-4" onSubmit={handlePostUpdate}>
-            <Field label="Title">
+            <Field id="update-title" label="Title">
               <input
+                id="update-title"
                 className="form-input"
                 value={updateForm.title}
                 onChange={(event) => setUpdateForm((current) => ({ ...current, title: event.target.value }))}
                 required
               />
             </Field>
-            <Field label="Category">
+            <Field id="update-category" label="Category">
               <select
+                id="update-category"
                 className="form-input"
                 value={updateForm.category}
                 onChange={(event) => setUpdateForm((current) => ({ ...current, category: event.target.value }))}
@@ -225,16 +230,18 @@ export default function AdminPortalView({
                 ))}
               </select>
             </Field>
-            <Field label="Details">
+            <Field id="update-details" label="Details">
               <textarea
+                id="update-details"
                 className="form-input min-h-[120px]"
                 value={updateForm.summary}
                 onChange={(event) => setUpdateForm((current) => ({ ...current, summary: event.target.value }))}
                 required
               />
             </Field>
-            <Field label="Optional link">
+            <Field id="update-link" label="Optional link">
               <input
+                id="update-link"
                 className="form-input"
                 type="url"
                 placeholder="https://"
@@ -254,19 +261,28 @@ export default function AdminPortalView({
   )
 }
 
-function ProjectFields({ form, onChange }) {
+function ProjectFields({ idPrefix, form, onChange }) {
   function setField(key, value) {
     onChange((current) => ({ ...current, [key]: value }))
   }
 
+  const fieldId = (name) => `${idPrefix}-${name}`
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Project name">
-          <input className="form-input" value={form.name} onChange={(event) => setField('name', event.target.value)} required />
-        </Field>
-        <Field label="Client organization">
+        <Field id={fieldId('name')} label="Project name">
           <input
+            id={fieldId('name')}
+            className="form-input"
+            value={form.name}
+            onChange={(event) => setField('name', event.target.value)}
+            required
+          />
+        </Field>
+        <Field id={fieldId('client-name')} label="Client organization">
+          <input
+            id={fieldId('client-name')}
             className="form-input"
             value={form.clientName}
             onChange={(event) => setField('clientName', event.target.value)}
@@ -274,8 +290,9 @@ function ProjectFields({ form, onChange }) {
           />
         </Field>
       </div>
-      <Field label="Client emails">
+      <Field id={fieldId('client-emails')} label="Client emails">
         <input
+          id={fieldId('client-emails')}
           className="form-input"
           value={form.clientEmails}
           onChange={(event) => setField('clientEmails', event.target.value)}
@@ -284,8 +301,13 @@ function ProjectFields({ form, onChange }) {
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Status">
-          <select className="form-input" value={form.status} onChange={(event) => setField('status', event.target.value)}>
+        <Field id={fieldId('status')} label="Status">
+          <select
+            id={fieldId('status')}
+            className="form-input"
+            value={form.status}
+            onChange={(event) => setField('status', event.target.value)}
+          >
             {PROJECT_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {status}
@@ -293,11 +315,17 @@ function ProjectFields({ form, onChange }) {
             ))}
           </select>
         </Field>
-        <Field label="Current stage">
-          <input className="form-input" value={form.stage} onChange={(event) => setField('stage', event.target.value)} />
-        </Field>
-        <Field label="Progress %">
+        <Field id={fieldId('stage')} label="Current stage">
           <input
+            id={fieldId('stage')}
+            className="form-input"
+            value={form.stage}
+            onChange={(event) => setField('stage', event.target.value)}
+          />
+        </Field>
+        <Field id={fieldId('progress')} label="Progress %">
+          <input
+            id={fieldId('progress')}
             className="form-input"
             type="number"
             min="0"
@@ -308,20 +336,27 @@ function ProjectFields({ form, onChange }) {
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Target date">
+        <Field id={fieldId('target-date')} label="Target date">
           <input
+            id={fieldId('target-date')}
             className="form-input"
             value={form.targetDate}
             onChange={(event) => setField('targetDate', event.target.value)}
             placeholder="2026-04-01"
           />
         </Field>
-        <Field label="Summary">
-          <input className="form-input" value={form.summary} onChange={(event) => setField('summary', event.target.value)} />
+        <Field id={fieldId('summary')} label="Summary">
+          <input
+            id={fieldId('summary')}
+            className="form-input"
+            value={form.summary}
+            onChange={(event) => setField('summary', event.target.value)}
+          />
         </Field>
       </div>
-      <Field label="Milestones (one per line: title | done, in_progress, or upcoming)">
+      <Field id={fieldId('milestones')} label="Milestones (one per line: title | done, in_progress, or upcoming)">
         <textarea
+          id={fieldId('milestones')}
           className="form-input min-h-[110px]"
           value={form.milestonesText}
           onChange={(event) => setField('milestonesText', event.target.value)}
@@ -331,8 +366,9 @@ function ProjectFields({ form, onChange }) {
       <p className="text-xs text-slate-500">
         Status values: {MILESTONE_STATUSES.map((status) => MILESTONE_LABELS[status]).join(', ')}.
       </p>
-      <Field label="Deliverables (one per line: label | https://...)">
+      <Field id={fieldId('deliverables')} label="Deliverables (one per line: label | https://...)">
         <textarea
+          id={fieldId('deliverables')}
           className="form-input min-h-[110px]"
           value={form.deliverablesText}
           onChange={(event) => setField('deliverablesText', event.target.value)}

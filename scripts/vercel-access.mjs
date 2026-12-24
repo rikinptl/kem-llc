@@ -11,11 +11,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TARGETS = ['production', 'preview', 'development']
 
 export const ACCESS_ENV_KEYS = [
+  'OWNER_EMAILS',
+  'COLLEAGUE_EMAILS',
+]
+
+export const LEGACY_CLIENT_ALLOWLIST_KEYS = [
   'VITE_OWNER_EMAILS',
   'VITE_COLLEAGUE_EMAILS',
   'VITE_ALLOWED_EMAILS',
-  'OWNER_EMAILS',
-  'COLLEAGUE_EMAILS',
 ]
 
 function requireEnv(name) {
@@ -129,6 +132,16 @@ export async function writeVercelAccessEnv(envValues, rootDir = ROOT) {
     }
     console.log(`  vercel ok ${key}`)
   }
+
+  for (const key of LEGACY_CLIENT_ALLOWLIST_KEYS) {
+    const matches = envs.filter((entry) => entry.key === key)
+    for (const entry of matches) {
+      await deleteVercelEnvEntry({ token, orgId, projectId, id: entry.id })
+    }
+    if (matches.length > 0) {
+      console.log(`  vercel removed legacy ${key}`)
+    }
+  }
 }
 
 export async function deployVercelProduction(rootDir = ROOT) {
@@ -138,7 +151,7 @@ export async function deployVercelProduction(rootDir = ROOT) {
   }
 
   const token = requireEnv('VERCEL_TOKEN')
-  console.log('Triggering Vercel production deploy (rebuilds client with new VITE_* vars)...')
+  console.log('Triggering Vercel production deploy so serverless functions pick up allow-list changes...')
   execSync(`npx --yes vercel@latest deploy --prod --yes --token "${token}"`, {
     cwd: rootDir,
     stdio: 'inherit',

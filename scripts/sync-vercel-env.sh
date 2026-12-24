@@ -25,13 +25,27 @@ const fs = require('fs')
 const { spawnSync } = require('child_process')
 
 const ENV_FILE = '.env.local'
-const SKIP = new Set(['GCP_PROJECT_ID', 'GCP_PROJECT_NUMBER', 'FIREBASE_WEB_APP_ID', 'FIREBASE_HOSTING_SITE', 'BILLING_ALERT_EMAIL', 'PORT'])
+const SKIP = new Set([
+  'GCP_PROJECT_ID',
+  'GCP_PROJECT_NUMBER',
+  'FIREBASE_WEB_APP_ID',
+  'FIREBASE_HOSTING_SITE',
+  'BILLING_ALERT_EMAIL',
+  'PORT',
+  'VITE_OWNER_EMAILS',
+  'VITE_COLLEAGUE_EMAILS',
+  'VITE_ALLOWED_EMAILS',
+])
 const SENSITIVE = new Set([
   'FIREBASE_API_KEY',
   'GOOGLE_SERVICE_ACCOUNT_JSON',
   'OWNER_GITHUB_TOKEN',
   'DEEPSEEK_API_KEY',
   'GMAIL_APP_PASSWORD',
+  'OWNER_EMAILS',
+  'COLLEAGUE_EMAILS',
+  'UPSTASH_REDIS_REST_TOKEN',
+  'KV_REST_API_TOKEN',
 ])
 
 function parseEnv(content) {

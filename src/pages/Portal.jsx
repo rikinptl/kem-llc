@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { isOwnerEmail } from '../lib/roles'
 import { isPortalSetupError } from '../lib/portalData'
 import { loadPortalData } from '../lib/loadPortalData'
 import ClientProjectView from '../components/portal/ClientProjectView'
@@ -10,14 +9,14 @@ import PortalSetupNotice from '../components/portal/PortalSetupNotice'
 import KemLogo from '../components/KemLogo'
 
 export default function Portal() {
-  const { user, signOut, loading } = useAuth()
-  const isAdmin = Boolean(user?.email && isOwnerEmail(user.email))
+  const { user, access, signOut, loading } = useAuth()
+  const isAdmin = Boolean(access?.isOwner)
 
   const [portalData, setPortalData] = useState(null)
   const [projects, setProjects] = useState([])
   const [selectedId, setSelectedId] = useState('')
   const [updates, setUpdates] = useState([])
-  const [view, setView] = useState(isAdmin ? 'admin' : 'client')
+  const [view, setView] = useState('client')
   const [busy, setBusy] = useState(false)
   const [pageError, setPageError] = useState('')
   const [setupError, setSetupError] = useState('')
@@ -27,6 +26,10 @@ export default function Portal() {
     () => projects.find((project) => project.id === selectedId) || projects[0] || null,
     [projects, selectedId]
   )
+
+  useEffect(() => {
+    setView(isAdmin ? 'admin' : 'client')
+  }, [isAdmin])
 
   const refreshProjects = useCallback(
     async (dataApi, preferredId) => {

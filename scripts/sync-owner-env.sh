@@ -37,29 +37,17 @@ OWNER_BLOCK="
 
 OWNER_EMAILS_CSV="kem.sales.us@gmail.com,rikinpatel03@gmail.com"
 COLLEAGUE_EMAILS_CSV=""
-VITE_OWNER_EMAILS_CSV="$OWNER_EMAILS_CSV"
-VITE_COLLEAGUE_EMAILS_CSV=""
-VITE_ALLOWED_EMAILS_CSV="$OWNER_EMAILS_CSV"
 
 if [[ -f "$ROOT/.env.local" ]]; then
   existing_owner="$(grep -E '^OWNER_EMAILS=' "$ROOT/.env.local" | head -1 | cut -d= -f2- || true)"
   existing_colleague="$(grep -E '^COLLEAGUE_EMAILS=' "$ROOT/.env.local" | head -1 | cut -d= -f2- || true)"
-  existing_vite_owner="$(grep -E '^VITE_OWNER_EMAILS=' "$ROOT/.env.local" | head -1 | cut -d= -f2- || true)"
-  existing_vite_colleague="$(grep -E '^VITE_COLLEAGUE_EMAILS=' "$ROOT/.env.local" | head -1 | cut -d= -f2- || true)"
-  existing_vite_allowed="$(grep -E '^VITE_ALLOWED_EMAILS=' "$ROOT/.env.local" | head -1 | cut -d= -f2- || true)"
   [[ -n "$existing_owner" ]] && OWNER_EMAILS_CSV="$existing_owner"
   [[ -n "$existing_colleague" ]] && COLLEAGUE_EMAILS_CSV="$existing_colleague"
-  [[ -n "$existing_vite_owner" ]] && VITE_OWNER_EMAILS_CSV="$existing_vite_owner"
-  [[ -n "$existing_vite_colleague" ]] && VITE_COLLEAGUE_EMAILS_CSV="$existing_vite_colleague"
-  [[ -n "$existing_vite_allowed" ]] && VITE_ALLOWED_EMAILS_CSV="$existing_vite_allowed"
 fi
 
 OWNER_BLOCK+="
 OWNER_EMAILS=${OWNER_EMAILS_CSV}
 COLLEAGUE_EMAILS=${COLLEAGUE_EMAILS_CSV}
-VITE_OWNER_EMAILS=${VITE_OWNER_EMAILS_CSV}
-VITE_COLLEAGUE_EMAILS=${VITE_COLLEAGUE_EMAILS_CSV}
-VITE_ALLOWED_EMAILS=${VITE_ALLOWED_EMAILS_CSV}
 FIREBASE_API_KEY=${EXISTING_FIREBASE_API_KEY}
 GOOGLE_SERVICE_ACCOUNT_JSON=${SA_JSON}
 GOOGLE_SHEETS_SPREADSHEET_ID=${GOOGLE_SHEETS_SPREADSHEET_ID}

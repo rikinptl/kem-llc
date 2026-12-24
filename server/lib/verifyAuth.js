@@ -1,38 +1,28 @@
-const DEV_DEFAULT_OWNERS = 'kem.sales.us@gmail.com,rikinpatel03@gmail.com'
+import {
+  getColleagueEmailsServer,
+  getOwnerEmailsServer,
+} from './portalAccess.js'
 
-function parseEmailList(raw) {
-  if (!raw) return []
-  return raw
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-}
-
-export function getOwnerEmailsServer() {
-  const raw =
-    process.env.OWNER_EMAILS?.trim() ||
-    process.env.VITE_OWNER_EMAILS?.trim() ||
-    DEV_DEFAULT_OWNERS
-  return parseEmailList(raw)
-}
-
-export function getColleagueEmailsServer() {
-  const raw =
-    process.env.COLLEAGUE_EMAILS?.trim() ||
-    process.env.VITE_COLLEAGUE_EMAILS?.trim() ||
-    ''
-  const colleagues = parseEmailList(raw)
-  if (colleagues.length > 0) return colleagues
-
-  const allowed = parseEmailList(process.env.VITE_ALLOWED_EMAILS || '')
-  const owners = getOwnerEmailsServer()
-  return allowed.filter((email) => !owners.includes(email))
-}
+let warnedViteFirebaseApiKey = false
 
 function getFirebaseApiKey() {
   if (process.env.FIREBASE_API_KEY) return process.env.FIREBASE_API_KEY
-  if (process.env.NODE_ENV !== 'production') return process.env.VITE_FIREBASE_API_KEY || ''
-  return ''
+  const fallback = process.env.VITE_FIREBASE_API_KEY || ''
+  if (fallback && !warnedViteFirebaseApiKey) {
+    warnedViteFirebaseApiKey = true
+    console.warn(
+      'FIREBASE_API_KEY is not set; falling back to VITE_FIREBASE_API_KEY for server token verification'
+    )
+  }
+  return fallback
+}
+
+export function resetFirebaseApiKeyWarningForTests() {
+  warnedViteFirebaseApiKey = false
+}
+
+function isEmailVerified(user) {
+  return user?.emailVerified === true || user?.email_verified === true
 }
 
 export async function verifyFirebaseToken(req) {
@@ -62,12 +52,13 @@ export async function verifyFirebaseToken(req) {
   }
 
   const data = await res.json()
-  const email = data?.users?.[0]?.email?.toLowerCase()
-  if (!email) {
-    return { ok: false, status: 401, error: 'Could not verify user email' }
+  const user = data?.users?.[0]
+  const email = user?.email?.toLowerCase()?.trim()
+  if (!email || !isEmailVerified(user)) {
+    return { ok: false, status: 403, error: 'Email verification required' }
   }
 
-  return { ok: true, email, uid: data.users[0].localId }
+  return { ok: true, email, uid: user.localId }
 }
 
 export async function verifyOwnerRequest(req) {
@@ -76,8 +67,8 @@ export async function verifyOwnerRequest(req) {
 
   const owners = getOwnerEmailsServer()
   if (owners.length === 0) {
-    console.error('OWNER_EMAILS is not configured')
-    return { ok: false, status: 500, error: 'Owner access is not configured' }
+    console.warn('OWNER_EMAILS is not configured; denying owner access')
+    return { ok: false, status: 403, error: 'Owner access required' }
   }
 
   if (!owners.includes(auth.email)) {
@@ -96,8 +87,8 @@ export async function verifySalesRequest(req) {
   const allowed = [...new Set([...owners, ...colleagues])]
 
   if (allowed.length === 0) {
-    console.error('COLLEAGUE_EMAILS / OWNER_EMAILS not configured')
-    return { ok: false, status: 500, error: 'Sales access is not configured' }
+    console.warn('OWNER_EMAILS and COLLEAGUE_EMAILS are not configured; denying sales access')
+    return { ok: false, status: 403, error: 'Sales dashboard access required' }
   }
 
   if (!allowed.includes(auth.email)) {
