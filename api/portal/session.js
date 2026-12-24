@@ -37,9 +37,6 @@ export default async function handler(req, res) {
   }
 
   const access = resolvePortalAccess(auth.email)
-  if (!access.isAllowed) {
-    return res.status(403).json({ error: 'This account is not authorized' })
-  }
 
   return res.status(200).json({
     email: access.email,
@@ -47,6 +44,6 @@ export default async function handler(req, res) {
     isOwner: access.isOwner,
     isSales: access.isSales,
     isAllowed: access.isAllowed,
-    destination: access.destination,
+    destination: '/portal',
   })
 }

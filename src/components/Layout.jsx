@@ -56,12 +56,13 @@ const Layout = () => {
     <div className="min-h-screen bg-white text-slate-900 landing-page premium-shell">
       <FilmGrain />
       <PremiumCursor />
-      <Preloader />
-      <Navigation />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
+      <Preloader>
+        <Navigation />
+        <main className="min-h-screen">
+          <Outlet />
+        </main>
+        <Footer />
+      </Preloader>
     </div>
   )
 }

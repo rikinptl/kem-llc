@@ -32,15 +32,12 @@ export function resolvePortalAccess(email) {
   const isOwner = Boolean(normalized) && owners.includes(normalized)
   const isColleague = Boolean(normalized) && colleagues.includes(normalized)
   const isSales = isOwner || isColleague
-  const isAllowed = isOwner || isColleague
+  // Any verified signed-in user may open /portal. Admin is owner-only and fail-closed.
+  const isAllowed = Boolean(normalized)
   const roles = []
   if (isOwner) roles.push('owner')
   if (isSales) roles.push('sales')
   if (isAllowed) roles.push('allowed')
-
-  let destination = '/portal'
-  if (isOwner) destination = '/portal/owner'
-  else if (isColleague) destination = '/portal/sales'
 
   return {
     email: normalized,
@@ -48,7 +45,7 @@ export function resolvePortalAccess(email) {
     isSales,
     isAllowed,
     roles,
-    destination,
+    destination: '/portal',
   }
 }
 

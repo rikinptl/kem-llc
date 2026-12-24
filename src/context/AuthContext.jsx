@@ -89,6 +89,15 @@ export function AuthProvider({ children }) {
         return
       }
 
+      if (!firebaseUser.email) {
+        await firebaseSignOut(auth)
+        setUser(null)
+        setAccess(null)
+        setError('This Google account does not include an email address.')
+        setLoading(false)
+        return
+      }
+
       try {
         const session = await fetchPortalSession(firebaseUser)
         if (!active) return
@@ -97,17 +106,23 @@ export function AuthProvider({ children }) {
         persistUserProfile(firebaseUser)
       } catch (err) {
         if (!active) return
-        await firebaseSignOut(auth)
-        setUser(null)
-        setAccess(null)
-        if (err?.status === 403) {
-          setError(
-            err.message === 'Email verification required'
-              ? 'Verify this Google account email before signing in.'
-              : 'This Google account is not authorized for KEM.'
-          )
+        if (err?.status === 403 && err.message === 'Email verification required') {
+          await firebaseSignOut(auth)
+          setUser(null)
+          setAccess(null)
+          setError('Verify this Google account email before signing in.')
         } else {
-          setError('Unable to verify portal access. Please try again.')
+          // Keep the signed-in client session, but fail closed on admin.
+          setUser(firebaseUser)
+          setAccess({
+            email: firebaseUser.email,
+            roles: [],
+            isOwner: false,
+            isSales: false,
+            isAllowed: true,
+            destination: '/portal',
+          })
+          persistUserProfile(firebaseUser)
         }
       } finally {
         if (active) setLoading(false)

@@ -1,5 +1,3 @@
-export function getLoginDestination(access) {
-  if (access?.isOwner) return '/portal/owner'
-  if (access?.isSales) return '/portal/sales'
+export function getLoginDestination() {
   return '/portal'
 }

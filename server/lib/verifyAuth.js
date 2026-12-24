@@ -3,10 +3,22 @@ import {
   getOwnerEmailsServer,
 } from './portalAccess.js'
 
+let warnedViteFirebaseApiKey = false
+
 function getFirebaseApiKey() {
   if (process.env.FIREBASE_API_KEY) return process.env.FIREBASE_API_KEY
-  if (process.env.NODE_ENV !== 'production') return process.env.VITE_FIREBASE_API_KEY || ''
-  return ''
+  const fallback = process.env.VITE_FIREBASE_API_KEY || ''
+  if (fallback && !warnedViteFirebaseApiKey) {
+    warnedViteFirebaseApiKey = true
+    console.warn(
+      'FIREBASE_API_KEY is not set; falling back to VITE_FIREBASE_API_KEY for server token verification'
+    )
+  }
+  return fallback
+}
+
+export function resetFirebaseApiKeyWarningForTests() {
+  warnedViteFirebaseApiKey = false
 }
 
 function isEmailVerified(user) {

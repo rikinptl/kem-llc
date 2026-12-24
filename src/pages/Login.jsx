@@ -1,15 +1,13 @@
 import React, { useEffect } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
-import { getLoginDestination } from '../lib/roles'
 import { isPortalLoginHost, redirectToPortalLogin } from '../lib/authSignIn'
 import { DARK_SECTION } from '../lib/theme'
+import KemLogo from '../components/KemLogo'
 
 export default function Login() {
-  const { user, access, loading, error, signInWithGoogle, isConfigured } = useAuth()
-  const location = useLocation()
-  const from = location.state?.from || '/portal'
+  const { user, loading, error, signInWithGoogle, isConfigured } = useAuth()
 
   useEffect(() => {
     if (!isPortalLoginHost(window.location.hostname)) {
@@ -26,8 +24,7 @@ export default function Login() {
   }
 
   if (user) {
-    const dest = getLoginDestination(access)
-    return <Navigate to={dest} replace />
+    return <Navigate to="/portal" replace />
   }
 
   return (
@@ -44,8 +41,8 @@ export default function Login() {
       </div>
 
       <header className="relative z-10 px-6 lg:px-12 py-6">
-        <Link to="/" className="font-display font-extrabold text-xl tracking-tight text-kem-accent-light">
-          KEM
+        <Link to="/" aria-label="KEM LLC home" className="inline-flex items-center">
+          <KemLogo variant="light" className="h-7 w-auto" />
         </Link>
       </header>
 
@@ -62,7 +59,7 @@ export default function Login() {
             Sign in
           </h1>
           <p className="text-white/65 text-sm leading-relaxed mb-8">
-            Use your authorized Google account to access the KEM portal.
+            Use your Google account to access the KEM client portal.
           </p>
 
           {!isConfigured && (

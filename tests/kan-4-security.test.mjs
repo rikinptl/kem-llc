@@ -6,6 +6,8 @@ import { resetPortalAccessWarningsForTests } from '../server/lib/portalAccess.js
 import { checkRateLimit, resetRateLimitForTests } from '../server/lib/security.js'
 import pipelineHandler from '../api/owner/pipeline.js'
 import leadHandler from '../api/sales/lead.js'
+import sessionHandler from '../api/portal/session.js'
+import { resetFirebaseApiKeyWarningForTests } from '../server/lib/verifyAuth.js'
 
 const originalFetch = globalThis.fetch
 const originalEnv = { ...process.env }
@@ -51,6 +53,7 @@ beforeEach(() => {
   restoreEnv()
   resetRateLimitForTests()
   resetPortalAccessWarningsForTests()
+  resetFirebaseApiKeyWarningForTests()
   process.env.FIREBASE_API_KEY = 'test-firebase-key'
   process.env.NODE_ENV = 'test'
   delete process.env.UPSTASH_REDIS_REST_URL
@@ -129,6 +132,24 @@ describe('allow-list fail-closed behavior', () => {
     assert.equal(result.error, 'Owner access required')
   })
 
+  it('falls back to VITE_FIREBASE_API_KEY when FIREBASE_API_KEY is unset', async () => {
+    delete process.env.FIREBASE_API_KEY
+    process.env.VITE_FIREBASE_API_KEY = 'public-firebase-key'
+    globalThis.fetch = async (url) => {
+      assert.match(String(url), /key=public-firebase-key/)
+      return jsonResponse({
+        users: [{ email: 'client@example.com', emailVerified: true, localId: 'uid-client' }],
+      })
+    }
+
+    const result = await verifyFirebaseToken({
+      headers: { authorization: 'Bearer test-token' },
+    })
+
+    assert.equal(result.ok, true)
+    assert.equal(result.email, 'client@example.com')
+  })
+
   it('does not fall back to hardcoded owner emails', async () => {
     process.env.OWNER_EMAILS = ''
     globalThis.fetch = async () =>
@@ -187,6 +208,70 @@ describe('rowIndex validation', () => {
 
     assert.equal(res.statusCode, 400)
     assert.match(String(res.body.error), /rowIndex/)
+  })
+})
+
+describe('portal session roles', () => {
+  it('lets a verified non-owner open the portal without admin rights', async () => {
+    process.env.OWNER_EMAILS = 'owner@example.com'
+    globalThis.fetch = async () =>
+      jsonResponse({
+        users: [{ email: 'client@example.com', emailVerified: true, localId: 'uid-client' }],
+      })
+
+    const res = createRes()
+    await sessionHandler(
+      {
+        method: 'GET',
+        headers: { authorization: 'Bearer test-token' },
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body.isOwner, false)
+    assert.equal(res.body.isAllowed, true)
+    assert.equal(res.body.destination, '/portal')
+  })
+
+  it('grants admin only when OWNER_EMAILS contains the verified email', async () => {
+    process.env.OWNER_EMAILS = 'owner@example.com'
+    globalThis.fetch = async () =>
+      jsonResponse({
+        users: [{ email: 'owner@example.com', emailVerified: true, localId: 'uid-owner' }],
+      })
+
+    const res = createRes()
+    await sessionHandler(
+      {
+        method: 'GET',
+        headers: { authorization: 'Bearer test-token' },
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body.isOwner, true)
+  })
+
+  it('fails closed for admin when OWNER_EMAILS is unset', async () => {
+    delete process.env.OWNER_EMAILS
+    globalThis.fetch = async () =>
+      jsonResponse({
+        users: [{ email: 'owner@example.com', emailVerified: true, localId: 'uid-owner' }],
+      })
+
+    const res = createRes()
+    await sessionHandler(
+      {
+        method: 'GET',
+        headers: { authorization: 'Bearer test-token' },
+      },
+      res
+    )
+
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body.isOwner, false)
   })
 })
 
