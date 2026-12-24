@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navigation from './Navigation'
 import Footer from './Footer'
@@ -6,13 +6,14 @@ import Preloader from './Preloader'
 import PremiumCursor from './premium/PremiumCursor'
 import FilmGrain from './premium/FilmGrain'
 import StructuredData from './StructuredData'
-import { ORGANIZATION_JSON_LD } from '../lib/structuredData'
+import { ORGANIZATION_JSON_LD, WEBSITE_JSON_LD, breadcrumbJsonLd } from '../lib/structuredData'
 import { installOutboundTracking } from '../lib/analytics'
 import Lenis from 'lenis'
 
 const Layout = () => {
   const lenisRef = useRef(null)
   const location = useLocation()
+  const breadcrumbData = useMemo(() => breadcrumbJsonLd(location.pathname), [location.pathname])
 
   useEffect(() => installOutboundTracking(), [])
 
@@ -60,6 +61,8 @@ const Layout = () => {
   return (
     <div className="min-h-screen bg-white text-slate-900 landing-page premium-shell">
       <StructuredData id="kem-organization-jsonld" data={ORGANIZATION_JSON_LD} />
+      <StructuredData id="kem-website-jsonld" data={WEBSITE_JSON_LD} />
+      {breadcrumbData ? <StructuredData id="kem-breadcrumb-jsonld" data={breadcrumbData} /> : null}
       <FilmGrain />
       <PremiumCursor />
       <Preloader>

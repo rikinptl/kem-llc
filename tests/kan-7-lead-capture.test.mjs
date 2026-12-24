@@ -9,7 +9,12 @@ import {
 } from '../server/lib/contactRequest.js'
 import { appendContactInquiry, contactPipelineConfigured } from '../server/lib/sheets/contactInquiries.js'
 import { buildContactHref, parseContactSearch, contextPrefillMessage } from '../src/lib/contactContext.js'
-import { ORGANIZATION_JSON_LD, SERVICES_JSON_LD } from '../src/lib/structuredData.js'
+import {
+  ORGANIZATION_JSON_LD,
+  SERVICES_JSON_LD,
+  WEBSITE_JSON_LD,
+  breadcrumbJsonLd,
+} from '../src/lib/structuredData.js'
 import { outboundDestination, trackEvent } from '../src/lib/analytics.js'
 
 const validBody = {
@@ -180,14 +185,21 @@ describe('structured data', () => {
     assert.equal(ORGANIZATION_JSON_LD.name, 'KEM LLC')
     assert.equal(ORGANIZATION_JSON_LD.url, 'https://kemtrade.us')
     assert.equal(ORGANIZATION_JSON_LD.email, 'kem.sales.us@gmail.com')
+    assert.equal(ORGANIZATION_JSON_LD.logo, 'https://kemtrade.us/kem-icon-512.png')
   })
 
-  it('includes Service and SoftwareApplication graphs with BidBeacon non-affiliation', () => {
+  it('includes WebSite, Service, SoftwareApplication, and BreadcrumbList graphs', () => {
+    assert.equal(WEBSITE_JSON_LD['@type'], 'WebSite')
+    assert.equal(WEBSITE_JSON_LD.url, 'https://kemtrade.us')
     const types = SERVICES_JSON_LD['@graph'].map((node) => node['@type'])
     assert.deepEqual(types, ['Service', 'Service', 'SoftwareApplication'])
     const blob = JSON.stringify(SERVICES_JSON_LD)
     assert.match(blob, /not affiliated with or endorsed by SAM.gov/)
     assert.equal(blob.includes('\u2014'), false)
+    const crumbs = breadcrumbJsonLd('/services')
+    assert.equal(crumbs['@type'], 'BreadcrumbList')
+    assert.equal(crumbs.itemListElement[1].item, 'https://kemtrade.us/services')
+    assert.equal(breadcrumbJsonLd('/portal'), null)
   })
 })
 

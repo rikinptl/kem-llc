@@ -1,5 +1,8 @@
+import { getCaseStudy } from '../data/caseStudies.js'
+
 export const SITE_ORIGIN = 'https://kemtrade.us'
 export const PUBLIC_EMAIL = 'kem.sales.us@gmail.com'
+export const ORGANIZATION_LOGO = 'https://kemtrade.us/kem-icon-512.png'
 
 export const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
@@ -7,6 +10,7 @@ export const ORGANIZATION_JSON_LD = {
   name: 'KEM LLC',
   url: SITE_ORIGIN,
   email: PUBLIC_EMAIL,
+  logo: ORGANIZATION_LOGO,
   brand: [
     {
       '@type': 'Brand',
@@ -69,4 +73,74 @@ export const SERVICES_JSON_LD = {
       },
     },
   ],
+}
+
+export const WEBSITE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'KEM LLC',
+  url: SITE_ORIGIN,
+  publisher: {
+    '@type': 'Organization',
+    name: 'KEM LLC',
+    url: SITE_ORIGIN,
+    logo: ORGANIZATION_LOGO,
+  },
+}
+
+const PAGE_NAMES = {
+  '/': 'Home',
+  '/services': 'Services & Products',
+  '/solutions': 'Solutions',
+  '/infrastructure': 'Infrastructure',
+  '/case-studies': 'Case Studies',
+  '/contact': 'Contact',
+}
+
+function crumb(name, path, position) {
+  return {
+    '@type': 'ListItem',
+    position,
+    name,
+    item: path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`,
+  }
+}
+
+export function breadcrumbJsonLd(pathname) {
+  const path = pathname && pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname || '/'
+  if (
+    path === '/login' ||
+    path === '/portal' ||
+    path.startsWith('/portal/') ||
+    path === '/owner' ||
+    path === '/sales'
+  ) {
+    return null
+  }
+
+  const items = [crumb('Home', '/', 1)]
+  if (path === '/') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items,
+    }
+  }
+
+  const caseMatch = path.match(/^\/case-studies\/([^/]+)$/)
+  if (caseMatch) {
+    items.push(crumb('Case Studies', '/case-studies', 2))
+    const study = getCaseStudy(caseMatch[1])
+    items.push(crumb(study?.title || 'Case study', path, 3))
+  } else if (PAGE_NAMES[path]) {
+    items.push(crumb(PAGE_NAMES[path], path, 2))
+  } else {
+    return null
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items,
+  }
 }
