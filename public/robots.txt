@@ -3,5 +3,7 @@ Allow: /
 Disallow: /login
 Disallow: /portal
 Disallow: /portal/
+Disallow: /owner
+Disallow: /sales
 
 Sitemap: https://kemtrade.us/sitemap.xml

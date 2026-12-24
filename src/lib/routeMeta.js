@@ -46,13 +46,13 @@ const PORTAL_ROUTES = {
     title: 'Portal | KEM LLC',
     description: 'KEM LLC client and team portal.',
   },
-  '/portal/sales': {
-    title: 'Sales Portal | KEM LLC',
-    description: 'KEM LLC sales portal.',
+  '/owner': {
+    title: 'Portal | KEM LLC',
+    description: 'KEM LLC client and team portal.',
   },
-  '/portal/owner': {
-    title: 'Owner Portal | KEM LLC',
-    description: 'KEM LLC owner portal.',
+  '/sales': {
+    title: 'Portal | KEM LLC',
+    description: 'KEM LLC client and team portal.',
   },
 }
 
@@ -75,7 +75,13 @@ export function canonicalUrl(pathname) {
 }
 
 function isPortalPath(pathname) {
-  return pathname === '/login' || pathname === '/portal' || pathname.startsWith('/portal/')
+  return (
+    pathname === '/login' ||
+    pathname === '/portal' ||
+    pathname.startsWith('/portal/') ||
+    pathname === '/owner' ||
+    pathname === '/sales'
+  )
 }
 
 function caseStudyMeta(pathname) {

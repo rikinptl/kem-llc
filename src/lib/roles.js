@@ -38,18 +38,7 @@ export function isColleagueEmail(email) {
   return colleagues.includes(email.toLowerCase())
 }
 
-export function canAccessSalesDashboard(email) {
-  if (!email) return false
-  return isOwnerEmail(email) || isColleagueEmail(email)
-}
-
-export function getLoginDestination(email) {
-  if (isOwnerEmail(email)) return '/portal/owner'
-  if (isColleagueEmail(email)) return '/portal/sales'
-  return '/portal'
-}
-
 export function isAllowedEmail(email) {
   if (!email) return false
-  return getAllowedEmails().includes(email.toLowerCase())
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())
 }
