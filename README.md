@@ -161,15 +161,24 @@ npx -y firebase-tools@latest deploy --only firestore:rules --project kem-llc-web
 
 5. Confirm the production and preview sites have the `VITE_FIREBASE_*` variables.
 6. Sign in as an admin at `/portal/admin`, create a CRM client, create a project, and invite the client email.
-7. Copy the one-time `/portal/invite/...` link. Email sending is not enabled in this release.
+7. Copy the one-time `/portal/invite/...` link. Email sending is not enabled in this release. The invite URL does not grant access by itself. It only routes the visitor to sign in. Project access still requires the signed-in verified email to be in `clientEmails`.
 8. Sign in as that client and confirm only the assigned project is visible.
 
-Optional QA data, not run automatically:
+Optional QA data, not run automatically. Use `FIREBASE_SERVICE_ACCOUNT_JSON` for the `kem-llc-web` Firebase Admin key. Do not use the Sheets `GOOGLE_SERVICE_ACCOUNT_JSON`. Client emails and password must be supplied; there are no `@example.com` defaults.
 
 ```bash
-GOOGLE_SERVICE_ACCOUNT_JSON='...' npm run portal:seed-test
-GOOGLE_SERVICE_ACCOUNT_JSON='...' npm run portal:cleanup-test
+FIREBASE_SERVICE_ACCOUNT_JSON='...' \
+PORTAL_TEST_CLIENT_A_EMAIL='qa-client-a@your-test-inbox.example' \
+PORTAL_TEST_CLIENT_B_EMAIL='qa-client-b@your-test-inbox.example' \
+PORTAL_TEST_PASSWORD='...' \
+npm run portal:seed-test
+
+# Dry run is the default. Pass --confirm to delete.
+FIREBASE_SERVICE_ACCOUNT_JSON='...' npm run portal:cleanup-test
+FIREBASE_SERVICE_ACCOUNT_JSON='...' npm run portal:cleanup-test -- --confirm
 ```
+
+The seed script creates or updates the two client Auth accounts with verified emails so QA can sign in. It does not create an admin Auth account and does not change `firestore.rules`. Admin testing requires deliberately adding a real test inbox to both `firestore.rules` and `OWNER_EMAILS`.
 
 If Firestore is missing or rules deny access, the portal shows a setup notice instead of crashing.
 

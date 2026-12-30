@@ -71,7 +71,7 @@ Admin-only. Invite links are one-time and always use a `/portal/invite/{inviteId
 | `createdAt` | timestamp | |
 | `updatedAt` | timestamp | |
 
-Access itself comes from `projects.clientEmails`. A stranger who signs in sees no projects.
+Access itself comes from `projects.clientEmails`. A stranger who signs in sees no projects. An invite link does not grant access by itself. `/portal/invite/:inviteId` only sends the visitor to sign in, then to `/portal`. There is no token grant and no client-side invite write.
 
 ### Reserved, not built in this PR
 
@@ -119,12 +119,21 @@ Rules deny all reads and writes on those paths.
 
 ## Test data
 
-Do not run these against production unless Site Ops intends to.
+Do not run these against production unless Site Ops intends to. Use a `kem-llc-web` Firebase service account in `FIREBASE_SERVICE_ACCOUNT_JSON`. Do not reuse the Sheets `GOOGLE_SERVICE_ACCOUNT_JSON`. The scripts abort unless the key `project_id` is `kem-llc-web`.
 
 ```bash
-# Requires GOOGLE_SERVICE_ACCOUNT_JSON and optional QA emails
-node scripts/seed-portal-test-data.mjs
-node scripts/cleanup-portal-test-data.mjs
+FIREBASE_SERVICE_ACCOUNT_JSON='...' \
+PORTAL_TEST_CLIENT_A_EMAIL='qa-client-a@your-test-inbox.example' \
+PORTAL_TEST_CLIENT_B_EMAIL='qa-client-b@your-test-inbox.example' \
+PORTAL_TEST_PASSWORD='...' \
+npm run portal:seed-test
+
+FIREBASE_SERVICE_ACCOUNT_JSON='...' npm run portal:cleanup-test
+FIREBASE_SERVICE_ACCOUNT_JSON='...' npm run portal:cleanup-test -- --confirm
 ```
 
-Seed writes `isTestData: true`. Cleanup deletes only documents with that flag.
+Seed creates or updates the two client Auth accounts with `emailVerified: true`, tags them with uid prefix `kemtest-` and custom claim `isTestData: true`, and writes Firestore docs with `isTestData: true`. Client emails and the password must come from env. There are no `@example.com` defaults.
+
+Cleanup defaults to `--dry-run` and lists Auth users plus test docs. Pass `--confirm` to delete only tagged test Auth users and `isTestData: true` documents.
+
+Admin QA is not seeded. Do not add a test admin to the rules from these scripts. To test admin, deliberately add a real test inbox to both `firestore.rules` and `OWNER_EMAILS`.

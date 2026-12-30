@@ -1,52 +1,93 @@
 #!/usr/bin/env node
 /**
- * Creates clearly marked portal QA records.
+ * Creates clearly marked portal QA records and two client Auth accounts.
  * Not run automatically. Do not use production client emails.
  *
  * Required:
- *   GOOGLE_SERVICE_ACCOUNT_JSON
- * Optional:
- *   PORTAL_QA_ADMIN_EMAIL (default qa-admin+kemtest@example.com)
- *   PORTAL_QA_CLIENT_A_EMAIL (default qa-client-a+kemtest@example.com)
- *   PORTAL_QA_CLIENT_B_EMAIL (default qa-client-b+kemtest@example.com)
- *   FIREBASE_PROJECT_ID or VITE_FIREBASE_PROJECT_ID (default kem-llc-web)
+ *   FIREBASE_SERVICE_ACCOUNT_JSON  kem-llc-web service account JSON
+ *   PORTAL_TEST_CLIENT_A_EMAIL
+ *   PORTAL_TEST_CLIENT_B_EMAIL
+ *   PORTAL_TEST_PASSWORD
+ *
+ * This script does not create an admin Auth account and does not change
+ * firestore.rules. Admin QA requires a real test inbox added to both
+ * firestore.rules and OWNER_EMAILS.
  */
 
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+import {
+  PORTAL_TEST_UID_PREFIX,
+  initPortalTestAdmin,
+  isPortalTestAuthUser,
+  requireEnv,
+  requireTestEmail,
+} from './lib/portalTestFirebase.mjs'
 
-function requireEnv(name) {
-  const value = String(process.env[name] || '').trim()
-  if (!value) {
-    throw new Error(`${name} is required`)
+async function upsertClientUser(auth, { uid, email, password, displayName }) {
+  let existing = null
+  try {
+    existing = await auth.getUserByEmail(email)
+  } catch (error) {
+    if (error.code !== 'auth/user-not-found') throw error
   }
-  return value
-}
 
-function emailOrDefault(name, fallback) {
-  return String(process.env[name] || fallback)
-    .trim()
-    .toLowerCase()
-}
+  if (existing) {
+    if (!isPortalTestAuthUser(existing)) {
+      throw new Error(`Refusing to update existing non-test Auth account for ${email}`)
+    }
+    await auth.updateUser(existing.uid, {
+      password,
+      emailVerified: true,
+      displayName,
+      disabled: false,
+    })
+    await auth.setCustomUserClaims(existing.uid, {
+      ...(existing.customClaims || {}),
+      isTestData: true,
+    })
+    return existing.uid
+  }
 
-function loadServiceAccount() {
-  const raw = requireEnv('GOOGLE_SERVICE_ACCOUNT_JSON')
-  return JSON.parse(raw)
+  const created = await auth.createUser({
+    uid,
+    email,
+    password,
+    emailVerified: true,
+    displayName,
+  })
+  await auth.setCustomUserClaims(created.uid, { isTestData: true })
+  return created.uid
 }
 
 async function main() {
-  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'kem-llc-web'
-  if (!getApps().length) {
-    initializeApp({
-      credential: cert(loadServiceAccount()),
-      projectId,
-    })
+  initPortalTestAdmin()
+
+  const clientA = requireTestEmail('PORTAL_TEST_CLIENT_A_EMAIL')
+  const clientB = requireTestEmail('PORTAL_TEST_CLIENT_B_EMAIL')
+  const password = requireEnv('PORTAL_TEST_PASSWORD')
+  if (password.length < 6) {
+    throw new Error('PORTAL_TEST_PASSWORD must be at least 6 characters')
+  }
+  if (clientA === clientB) {
+    throw new Error('PORTAL_TEST_CLIENT_A_EMAIL and PORTAL_TEST_CLIENT_B_EMAIL must be different')
   }
 
+  const auth = getAuth()
+  const uidA = await upsertClientUser(auth, {
+    uid: `${PORTAL_TEST_UID_PREFIX}client-a`,
+    email: clientA,
+    password,
+    displayName: 'QA Client A',
+  })
+  const uidB = await upsertClientUser(auth, {
+    uid: `${PORTAL_TEST_UID_PREFIX}client-b`,
+    email: clientB,
+    password,
+    displayName: 'QA Client B',
+  })
+
   const db = getFirestore()
-  const adminEmail = emailOrDefault('PORTAL_QA_ADMIN_EMAIL', 'qa-admin+kemtest@example.com')
-  const clientA = emailOrDefault('PORTAL_QA_CLIENT_A_EMAIL', 'qa-client-a+kemtest@example.com')
-  const clientB = emailOrDefault('PORTAL_QA_CLIENT_B_EMAIL', 'qa-client-b+kemtest@example.com')
   const stamp = FieldValue.serverTimestamp()
 
   const clientARef = db.collection('crm_clients').doc('qa-kemtest-client-a')
@@ -157,11 +198,11 @@ async function main() {
     updatedAt: stamp,
   })
 
-  console.log('Seeded portal QA test data.')
-  console.log(`Admin placeholder: ${adminEmail}`)
-  console.log(`Client A: ${clientA}`)
-  console.log(`Client B: ${clientB}`)
-  console.log('This script does not create Firebase Auth accounts.')
+  console.log('Seeded portal QA test data and client Auth accounts.')
+  console.log(`Client A: ${clientA} (${uidA})`)
+  console.log(`Client B: ${clientB} (${uidB})`)
+  console.log('Invite links do not grant access. Access comes from verified email membership on clientEmails.')
+  console.log('Admin QA is not seeded. Add a real test inbox to firestore.rules and OWNER_EMAILS first.')
 }
 
 main().catch((error) => {

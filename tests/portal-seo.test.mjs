@@ -32,8 +32,12 @@ describe('portal SEO', () => {
     assert.equal(sitemap.includes('invite'), false)
   })
 
-  it('adds X-Robots-Tag headers for login and portal routes', () => {
+  it('keeps the hashed asset cache header and portal robots headers', () => {
     const sources = vercel.headers.map((entry) => entry.source)
+    assert.equal(sources.includes('/assets/(.*)'), true)
+    const assets = vercel.headers.find((item) => item.source === '/assets/(.*)')
+    const cache = assets.headers.find((header) => header.key === 'Cache-Control')
+    assert.equal(cache.value, 'public, max-age=31536000, immutable')
     assert.equal(sources.includes('/login'), true)
     assert.equal(sources.includes('/portal'), true)
     assert.equal(sources.includes('/portal/(.*)'), true)
@@ -42,6 +46,15 @@ describe('portal SEO', () => {
       const robots = entry.headers.find((header) => header.key === 'X-Robots-Tag')
       assert.equal(robots.value, 'noindex, nofollow')
     }
+  })
+
+  it('keeps invite pages from granting access or writing data', () => {
+    const invitePage = readFileSync(new URL('../src/pages/PortalInvite.jsx', import.meta.url), 'utf8')
+    assert.equal(invitePage.includes('loadPortalData'), false)
+    assert.equal(invitePage.includes('getInvite'), false)
+    assert.equal(invitePage.includes('createInvite'), false)
+    assert.match(invitePage, /Navigate to="\/login"/)
+    assert.match(invitePage, /Navigate to="\/portal"/)
   })
 
   it('does not add portal admin or invite links to public nav', () => {

@@ -1,55 +1,102 @@
 #!/usr/bin/env node
 /**
- * Deletes only portal documents flagged isTestData: true.
- * Not run automatically.
+ * Lists or deletes portal QA Auth users and documents flagged isTestData: true.
+ * Default is --dry-run. Pass --confirm to delete.
  *
  * Required:
- *   GOOGLE_SERVICE_ACCOUNT_JSON
+ *   FIREBASE_SERVICE_ACCOUNT_JSON  kem-llc-web service account JSON
  */
 
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
+import { initPortalTestAdmin, isPortalTestAuthUser } from './lib/portalTestFirebase.mjs'
 
-function requireEnv(name) {
-  const value = String(process.env[name] || '').trim()
-  if (!value) {
-    throw new Error(`${name} is required`)
-  }
-  return value
+function wantsConfirm(argv) {
+  return argv.includes('--confirm')
 }
 
-async function deleteTestDocs(db, collectionName) {
+async function listTestDocs(db, collectionName) {
   const snap = await db.collection(collectionName).where('isTestData', '==', true).get()
-  for (const doc of snap.docs) {
-    if (collectionName === 'projects') {
-      const updates = await doc.ref.collection('updates').get()
-      for (const update of updates.docs) {
-        if (update.data()?.isTestData === true) {
-          await update.ref.delete()
-        }
-      }
+  return snap.docs
+}
+
+async function listTestAuthUsers(auth) {
+  const users = []
+  let pageToken
+  do {
+    const page = await auth.listUsers(1000, pageToken)
+    for (const user of page.users) {
+      if (isPortalTestAuthUser(user)) users.push(user)
     }
-    await doc.ref.delete()
-  }
-  return snap.size
+    pageToken = page.pageToken
+  } while (pageToken)
+  return users
 }
 
 async function main() {
-  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'kem-llc-web'
-  if (!getApps().length) {
-    initializeApp({
-      credential: cert(JSON.parse(requireEnv('GOOGLE_SERVICE_ACCOUNT_JSON'))),
-      projectId,
-    })
-  }
+  const confirm = wantsConfirm(process.argv.slice(2))
+  initPortalTestAdmin()
 
   const db = getFirestore()
-  const counts = {
-    crm_clients: await deleteTestDocs(db, 'crm_clients'),
-    invites: await deleteTestDocs(db, 'invites'),
-    projects: await deleteTestDocs(db, 'projects'),
+  const auth = getAuth()
+  const collections = ['crm_clients', 'invites', 'projects']
+  const docsByCollection = {}
+  for (const name of collections) {
+    docsByCollection[name] = await listTestDocs(db, name)
   }
-  console.log('Deleted portal test data:', counts)
+
+  const updateDocs = []
+  for (const project of docsByCollection.projects) {
+    const updates = await project.ref.collection('updates').get()
+    for (const update of updates.docs) {
+      if (update.data()?.isTestData === true) updateDocs.push(update)
+    }
+  }
+
+  const authUsers = await listTestAuthUsers(auth)
+  const userDocs = []
+  for (const user of authUsers) {
+    const snap = await db.collection('users').doc(user.uid).get()
+    if (snap.exists) userDocs.push(snap)
+  }
+
+  console.log(confirm ? 'Deleting portal test data:' : 'Dry run. Nothing will be deleted. Pass --confirm to delete.')
+  for (const name of collections) {
+    for (const doc of docsByCollection[name]) {
+      console.log(`  ${name}/${doc.id}`)
+    }
+  }
+  for (const update of updateDocs) {
+    console.log(`  ${update.ref.path}`)
+  }
+  for (const user of authUsers) {
+    console.log(`  auth/${user.uid} ${user.email || ''}`.trim())
+  }
+  for (const snap of userDocs) {
+    console.log(`  users/${snap.id}`)
+  }
+
+  if (!confirm) {
+    console.log('Dry run complete.')
+    return
+  }
+
+  for (const update of updateDocs) {
+    await update.ref.delete()
+  }
+  for (const name of collections) {
+    for (const doc of docsByCollection[name]) {
+      await doc.ref.delete()
+    }
+  }
+  for (const snap of userDocs) {
+    await snap.ref.delete()
+  }
+  for (const user of authUsers) {
+    await auth.deleteUser(user.uid)
+  }
+
+  console.log('Deleted portal test Auth users and isTestData documents.')
 }
 
 main().catch((error) => {
