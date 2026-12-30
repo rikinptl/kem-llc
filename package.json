@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test src/lib/portalData.test.js tests/*.test.mjs",
+    "guardrails": "node .github/scripts/ci-guardrails.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project kem-llc-web \"node --test tests/firestore-rules.test.mjs\"",
     "portal:seed-test": "node scripts/seed-portal-test-data.mjs",
     "portal:cleanup-test": "node scripts/cleanup-portal-test-data.mjs",
@@ -19,13 +20,13 @@
   "dependencies": {
     "firebase": "^12.15.0",
     "framer-motion": "^10.16.16",
-    "googleapis": "^144.0.0",
+    "googleapis": "^191.0.0",
     "lenis": "^1.3.17",
     "lucide-react": "^1.7.0",
-    "nodemailer": "^6.10.1",
+    "nodemailer": "^11.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.21.1"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

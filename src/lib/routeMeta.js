@@ -108,7 +108,7 @@ function caseStudyMeta(pathname) {
     return {
       title: 'Case study | KEM LLC',
       description: PUBLIC_ROUTES['/case-studies'].description,
-      robots: DEFAULT_ROBOTS,
+      robots: NOINDEX_ROBOTS,
       ogType: 'article',
       canonicalPath: pathname,
     }

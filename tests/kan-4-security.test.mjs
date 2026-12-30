@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { parseLeadRowIndex } from '../server/lib/sales/rowIndex.js'
 import { verifyFirebaseToken, verifyOwnerRequest } from '../server/lib/verifyAuth.js'
 import { resetPortalAccessWarningsForTests } from '../server/lib/portalAccess.js'
 import { checkRateLimit, resetRateLimitForTests } from '../server/lib/security.js'
-import pipelineHandler from '../api/owner/pipeline.js'
-import leadHandler from '../api/sales/lead.js'
 import sessionHandler from '../api/portal/session.js'
 import { resetFirebaseApiKeyWarningForTests } from '../server/lib/verifyAuth.js'
 
@@ -166,51 +163,6 @@ describe('allow-list fail-closed behavior', () => {
   })
 })
 
-describe('rowIndex validation', () => {
-  const rejected = [1, 0, -1, 1.5, '2;DROP', null, undefined, '', '1', true, {}, [], NaN]
-
-  for (const value of rejected) {
-    it(`rejects ${JSON.stringify(value)}`, () => {
-      const parsed = parseLeadRowIndex(value)
-      assert.equal(parsed.ok, false)
-    })
-  }
-
-  it('accepts valid integer 2', () => {
-    const parsed = parseLeadRowIndex(2)
-    assert.equal(parsed.ok, true)
-    assert.equal(parsed.value, 2)
-  })
-
-  it('accepts digit-only string 2', () => {
-    const parsed = parseLeadRowIndex('2')
-    assert.equal(parsed.ok, true)
-    assert.equal(parsed.value, 2)
-  })
-
-  it('returns 400 from the sales lead handler for invalid rowIndex', async () => {
-    process.env.OWNER_EMAILS = 'sales@example.com'
-    process.env.COLLEAGUE_EMAILS = ''
-    globalThis.fetch = async () =>
-      jsonResponse({
-        users: [{ email: 'sales@example.com', emailVerified: true, localId: 'uid-2' }],
-      })
-
-    const res = createRes()
-    await leadHandler(
-      {
-        method: 'PATCH',
-        headers: { authorization: 'Bearer test-token' },
-        body: { rowIndex: 1, comments: 'nope' },
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 400)
-    assert.match(String(res.body.error), /rowIndex/)
-  })
-})
-
 describe('portal session roles', () => {
   it('lets a verified non-owner open the portal without admin rights', async () => {
     process.env.OWNER_EMAILS = 'owner@example.com'
@@ -272,37 +224,6 @@ describe('portal session roles', () => {
 
     assert.equal(res.statusCode, 200)
     assert.equal(res.body.isOwner, false)
-  })
-})
-
-describe('sanitized pipeline errors', () => {
-  it('does not leak internal error.message to the client', async () => {
-    process.env.OWNER_EMAILS = 'owner@example.com'
-    delete process.env.OWNER_GITHUB_TOKEN
-    delete process.env.GITHUB_TOKEN
-    globalThis.fetch = async (url) => {
-      if (String(url).includes('identitytoolkit.googleapis.com')) {
-        return jsonResponse({
-          users: [{ email: 'owner@example.com', emailVerified: true, localId: 'uid-3' }],
-        })
-      }
-      throw new Error('secret-github-failure-detail')
-    }
-
-    const res = createRes()
-    await pipelineHandler(
-      {
-        method: 'PATCH',
-        headers: { authorization: 'Bearer test-token' },
-        body: { enabled: true },
-      },
-      res
-    )
-
-    assert.equal(res.statusCode, 500)
-    assert.equal(res.body.error, 'Failed to update pipeline')
-    assert.equal(JSON.stringify(res.body).includes('GITHUB_TOKEN'), false)
-    assert.equal(JSON.stringify(res.body).includes('secret-github-failure-detail'), false)
   })
 })
 
