@@ -14,6 +14,9 @@ const Services = lazy(() => import('./pages/Services'))
 const AuthBoundary = lazy(() => import('./components/AuthBoundary'))
 const Login = lazy(() => import('./pages/Login'))
 const PortalRoute = lazy(() => import('./pages/PortalRoute'))
+const Portal = lazy(() => import('./pages/Portal'))
+const PortalAdmin = lazy(() => import('./pages/PortalAdmin'))
+const PortalInvite = lazy(() => import('./pages/PortalInvite'))
 
 function PageFallback() {
   return (
@@ -65,7 +68,67 @@ function AppRoutes() {
           path="portal"
           element={
             <AuthRoute>
-              <PortalRoute />
+              <PortalRoute>
+                <Portal />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/admin"
+          element={
+            <AuthRoute>
+              <PortalRoute>
+                <PortalAdmin />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/admin/clients"
+          element={
+            <AuthRoute>
+              <PortalRoute>
+                <PortalAdmin />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/admin/clients/:clientId"
+          element={
+            <AuthRoute>
+              <PortalRoute>
+                <PortalAdmin />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/admin/projects"
+          element={
+            <AuthRoute>
+              <PortalRoute>
+                <PortalAdmin />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/admin/invites"
+          element={
+            <AuthRoute>
+              <PortalRoute>
+                <PortalAdmin />
+              </PortalRoute>
+            </AuthRoute>
+          }
+        />
+        <Route
+          path="portal/invite/:inviteId"
+          element={
+            <AuthRoute>
+              <PortalInvite />
             </AuthRoute>
           }
         />

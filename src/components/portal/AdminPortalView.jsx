@@ -4,11 +4,13 @@ import {
   PROJECT_STATUSES,
   UPDATE_CATEGORIES,
 } from '../../lib/portalData'
+import Field from './Field'
 import { MILESTONE_LABELS } from './statusStyles'
 
 const EMPTY_PROJECT = {
   name: '',
   clientName: '',
+  clientId: '',
   clientEmails: '',
   status: 'Discovery',
   stage: '',
@@ -19,26 +21,15 @@ const EMPTY_PROJECT = {
   deliverablesText: '',
 }
 
-function Field({ id, label, children }) {
-  return (
-    <div className="block min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-        {label}
-      </label>
-      {children}
-    </div>
-  )
-}
-
 function parseMilestones(text) {
   return String(text || '')
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const [titlePart, statusPart] = line.split('|').map((part) => part.trim())
+      const [titlePart, statusPart, duePart] = line.split('|').map((part) => part.trim())
       const status = MILESTONE_STATUSES.includes(statusPart) ? statusPart : 'upcoming'
-      return { title: titlePart, status }
+      return { title: titlePart, status, dueDate: duePart || '' }
     })
 }
 
@@ -54,7 +45,7 @@ function parseDeliverables(text) {
 }
 
 function milestonesToText(milestones = []) {
-  return milestones.map((item) => `${item.title} | ${item.status}`).join('\n')
+  return milestones.map((item) => `${item.title} | ${item.status}${item.dueDate ? ` | ${item.dueDate}` : ''}`).join('\n')
 }
 
 function deliverablesToText(deliverables = []) {
@@ -65,6 +56,7 @@ function projectToForm(project) {
   return {
     name: project.name || '',
     clientName: project.clientName || '',
+    clientId: project.clientId || '',
     clientEmails: (project.clientEmails || []).join(', '),
     status: project.status || 'Discovery',
     stage: project.stage || '',
@@ -80,6 +72,7 @@ function formToPayload(form) {
   return {
     name: form.name,
     clientName: form.clientName,
+    clientId: form.clientId,
     clientEmails: form.clientEmails,
     status: form.status,
     stage: form.stage,
@@ -93,6 +86,7 @@ function formToPayload(form) {
 
 export default function AdminPortalView({
   projects,
+  clients = [],
   selectedProject,
   onSelectProject,
   onCreateProject,
@@ -145,12 +139,12 @@ export default function AdminPortalView({
       ) : null}
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-kem-ink">Onboard client</h2>
+        <h2 className="font-display text-2xl font-semibold text-kem-ink">Create project</h2>
         <p className="mt-2 text-sm text-slate-600">
-          Create a project and add the client Google emails that should see it after sign-in.
+          Assign one or more client emails. Those verified emails are the only accounts that can read the project.
         </p>
         <form className="mt-6 grid gap-4" onSubmit={handleCreate}>
-          <ProjectFields idPrefix="create" form={createForm} onChange={setCreateForm} />
+          <ProjectFields idPrefix="create" form={createForm} clients={clients} onChange={setCreateForm} />
           <button type="submit" disabled={busy} className="landing-pill-primary w-full !py-3 !text-sm sm:w-auto">
             Create project
           </button>
@@ -161,7 +155,7 @@ export default function AdminPortalView({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-display text-2xl font-semibold text-kem-ink">Edit project</h2>
-            <p className="mt-2 text-sm text-slate-600">Update stage, status, progress, milestones, emails, and links.</p>
+            <p className="mt-2 text-sm text-slate-600">Update phase, status, progress, milestones, and member emails.</p>
           </div>
           <Field id="edit-project-switcher" label="Project">
             <select
@@ -182,7 +176,7 @@ export default function AdminPortalView({
 
         {selectedProject ? (
           <form className="mt-6 grid gap-4" onSubmit={handleUpdate}>
-            <ProjectFields idPrefix="edit" form={editForm} onChange={setEditForm} />
+            <ProjectFields idPrefix="edit" form={editForm} clients={clients} onChange={setEditForm} />
             <div className="flex flex-wrap gap-3">
               <button type="submit" disabled={busy} className="landing-pill-primary !px-5 !py-3 !text-sm">
                 Save changes
@@ -203,7 +197,7 @@ export default function AdminPortalView({
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-kem-ink">Post development update</h2>
+        <h2 className="font-display text-2xl font-semibold text-kem-ink">Post team update</h2>
         <p className="mt-2 text-sm text-slate-600">This appends a note to the selected project timeline.</p>
         {selectedProject ? (
           <form className="mt-6 grid gap-4" onSubmit={handlePostUpdate}>
@@ -261,7 +255,19 @@ export default function AdminPortalView({
   )
 }
 
-function ProjectFields({ idPrefix, form, onChange }) {
+function applyClient(clients, clientId, form) {
+  const client = clients.find((item) => item.id === clientId)
+  if (!client) return { ...form, clientId }
+  const emails = (client.contacts || []).map((contact) => contact.email).filter(Boolean)
+  return {
+    ...form,
+    clientId,
+    clientName: client.companyName || form.clientName,
+    clientEmails: emails.join(', ') || form.clientEmails,
+  }
+}
+
+function ProjectFields({ idPrefix, form, clients, onChange }) {
   function setField(key, value) {
     onChange((current) => ({ ...current, [key]: value }))
   }
@@ -280,16 +286,31 @@ function ProjectFields({ idPrefix, form, onChange }) {
             required
           />
         </Field>
-        <Field id={fieldId('client-name')} label="Client organization">
-          <input
-            id={fieldId('client-name')}
+        <Field id={fieldId('crm-client')} label="CRM client">
+          <select
+            id={fieldId('crm-client')}
             className="form-input"
-            value={form.clientName}
-            onChange={(event) => setField('clientName', event.target.value)}
-            required
-          />
+            value={form.clientId}
+            onChange={(event) => onChange((current) => applyClient(clients, event.target.value, current))}
+          >
+            <option value="">No CRM record</option>
+            {clients.map((client) => (
+              <option key={client.id} value={client.id}>
+                {client.companyName}
+              </option>
+            ))}
+          </select>
         </Field>
       </div>
+      <Field id={fieldId('client-name')} label="Client organization">
+        <input
+          id={fieldId('client-name')}
+          className="form-input"
+          value={form.clientName}
+          onChange={(event) => setField('clientName', event.target.value)}
+          required
+        />
+      </Field>
       <Field id={fieldId('client-emails')} label="Client emails">
         <input
           id={fieldId('client-emails')}
@@ -315,7 +336,7 @@ function ProjectFields({ idPrefix, form, onChange }) {
             ))}
           </select>
         </Field>
-        <Field id={fieldId('stage')} label="Current stage">
+        <Field id={fieldId('stage')} label="Current phase">
           <input
             id={fieldId('stage')}
             className="form-input"
@@ -354,13 +375,13 @@ function ProjectFields({ idPrefix, form, onChange }) {
           />
         </Field>
       </div>
-      <Field id={fieldId('milestones')} label="Milestones (one per line: title | done, in_progress, or upcoming)">
+      <Field id={fieldId('milestones')} label="Milestones (one per line: title | done, in_progress, or upcoming | due date)">
         <textarea
           id={fieldId('milestones')}
           className="form-input min-h-[110px]"
           value={form.milestonesText}
           onChange={(event) => setField('milestonesText', event.target.value)}
-          placeholder={'Kickoff | done\nBuild | in_progress\nLaunch | upcoming'}
+          placeholder={'Kickoff | done | 2026-03-01\nBuild | in_progress | 2026-04-01\nLaunch | upcoming | 2026-05-01'}
         />
       </Field>
       <p className="text-xs text-slate-500">

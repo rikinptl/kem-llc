@@ -1,13 +1,25 @@
-import React, { useEffect } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import { isPortalLoginHost, redirectToPortalLogin } from '../lib/authSignIn'
 import { DARK_SECTION } from '../lib/theme'
 import KemLogo from '../components/KemLogo'
 
+function safePortalReturn(path) {
+  if (typeof path === 'string' && (path === '/portal' || path.startsWith('/portal/'))) {
+    return path
+  }
+  return '/portal'
+}
+
 export default function Login() {
-  const { user, loading, error, signInWithGoogle, isConfigured } = useAuth()
+  const { user, loading, error, signInWithGoogle, signInWithEmail, signUpWithEmail, isConfigured } = useAuth()
+  const location = useLocation()
+  const [mode, setMode] = useState('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const returnTo = safePortalReturn(location.state?.from)
 
   useEffect(() => {
     if (!isPortalLoginHost(window.location.hostname)) {
@@ -24,7 +36,16 @@ export default function Login() {
   }
 
   if (user) {
-    return <Navigate to="/portal" replace />
+    return <Navigate to={returnTo} replace />
+  }
+
+  async function handleEmailSubmit(event) {
+    event.preventDefault()
+    if (mode === 'signup') {
+      await signUpWithEmail(email, password)
+      return
+    }
+    await signInWithEmail(email, password)
   }
 
   return (
@@ -56,10 +77,11 @@ export default function Login() {
           <div className="w-10 h-1 rounded-full bg-gradient-to-r from-kem-accent to-kem-accent-light mb-6" />
 
           <h1 className="font-display font-extrabold text-3xl tracking-tight text-white mb-2">
-            Sign in
+            {mode === 'signup' ? 'Create account' : 'Sign in'}
           </h1>
           <p className="text-white/65 text-sm leading-relaxed mb-8">
-            Use your Google account to access the KEM client portal.
+            Use Google or email to access the KEM client portal. Access is granted only after your verified email is
+            added to a project.
           </p>
 
           {!isConfigured && (
@@ -83,6 +105,59 @@ export default function Login() {
           >
             <GoogleIcon />
             Continue with Google
+          </button>
+
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-white/40">
+            <span className="h-px flex-1 bg-white/10" />
+            or email
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+
+          <form className="grid gap-4" onSubmit={handleEmailSubmit}>
+            <div>
+              <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-white/60">
+                Email
+              </label>
+              <input
+                id="login-email"
+                className="form-input"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="login-password" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-white/60">
+                Password
+              </label>
+              <input
+                id="login-password"
+                className="form-input"
+                type="password"
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={6}
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!isConfigured}
+              className="w-full rounded-full bg-kem-accent text-white font-semibold py-3.5 px-6 hover:bg-kem-accent-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {mode === 'signup' ? 'Create account' : 'Sign in with email'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            className="mt-4 w-full text-sm text-white/70 hover:text-white"
+            onClick={() => setMode((current) => (current === 'signup' ? 'signin' : 'signup'))}
+          >
+            {mode === 'signup' ? 'Already have an account? Sign in' : 'Need an account? Create one'}
           </button>
 
           <p className="mt-8 text-center text-white/40 text-xs">

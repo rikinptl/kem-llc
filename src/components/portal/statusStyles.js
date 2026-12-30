@@ -6,6 +6,13 @@ export const STATUS_STYLES = {
   'On Hold': 'bg-stone-200 text-stone-700',
 }
 
+export const CRM_STATUS_STYLES = {
+  lead: 'bg-slate-100 text-slate-700',
+  onboarding: 'bg-kem-accent-soft text-kem-accent',
+  active: 'bg-emerald-50 text-emerald-800',
+  completed: 'bg-stone-200 text-stone-700',
+}
+
 export const CATEGORY_STYLES = {
   Feature: 'bg-kem-accent-soft text-kem-accent',
   Design: 'bg-violet-50 text-violet-800',

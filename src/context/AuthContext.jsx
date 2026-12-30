@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
+  createUserWithEmailAndPassword,
   getRedirectResult,
   onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithRedirect,
   signOut as firebaseSignOut,
 } from 'firebase/auth'
@@ -110,7 +113,7 @@ export function AuthProvider({ children }) {
           await firebaseSignOut(auth)
           setUser(null)
           setAccess(null)
-          setError('Verify this Google account email before signing in.')
+          setError('Verify this account email before signing in.')
         } else {
           // Keep the signed-in client session, but fail closed on admin.
           setUser(firebaseUser)
@@ -164,6 +167,37 @@ export function AuthProvider({ children }) {
     }
   }
 
+  const signInWithEmail = async (email, password) => {
+    if (!isFirebaseConfigured || !auth) {
+      setError('Sign-in is not configured yet.')
+      return
+    }
+    setError(null)
+    try {
+      await signInWithEmailAndPassword(auth, email, password)
+    } catch (err) {
+      setError(friendlyAuthError(err))
+    }
+  }
+
+  const signUpWithEmail = async (email, password) => {
+    if (!isFirebaseConfigured || !auth) {
+      setError('Sign-in is not configured yet.')
+      return
+    }
+    setError(null)
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password)
+      if (credential.user && !credential.user.emailVerified) {
+        await sendEmailVerification(credential.user)
+        await firebaseSignOut(auth)
+        setError('Check your email to verify this account, then sign in.')
+      }
+    } catch (err) {
+      setError(friendlyAuthError(err))
+    }
+  }
+
   const signOut = async () => {
     if (!auth) return
     await firebaseSignOut(auth)
@@ -178,6 +212,8 @@ export function AuthProvider({ children }) {
       loading,
       error,
       signInWithGoogle,
+      signInWithEmail,
+      signUpWithEmail,
       signOut,
       isConfigured: isFirebaseConfigured,
     }),

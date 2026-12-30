@@ -4,15 +4,19 @@ import {
   PROJECT_STATUSES,
   UPDATE_CATEGORIES,
   MILESTONE_STATUSES,
+  CRM_CLIENT_STATUSES,
   PortalDataError,
   clampProgress,
   normalizeClientEmails,
   normalizeProjectInput,
   normalizeProjectPatch,
   normalizeUpdateInput,
+  normalizeCrmClientInput,
+  normalizeMilestones,
   createPortalData,
   createMemoryPortalProvider,
   isPortalSetupError,
+  asPlainText,
 } from './portalData.js'
 
 describe('normalizeClientEmails', () => {
@@ -285,5 +289,79 @@ describe('exported enums', () => {
     assert.deepEqual(PROJECT_STATUSES, ['Discovery', 'In Progress', 'In Review', 'Launched', 'On Hold'])
     assert.deepEqual(UPDATE_CATEGORIES, ['Feature', 'Design', 'Fix', 'Milestone', 'Note'])
     assert.deepEqual(MILESTONE_STATUSES, ['done', 'in_progress', 'upcoming'])
+    assert.deepEqual(CRM_CLIENT_STATUSES, ['lead', 'onboarding', 'active', 'completed'])
+  })
+})
+
+describe('CRM clients, invites, and milestone dates', () => {
+  function setup() {
+    const provider = createMemoryPortalProvider()
+    const data = createPortalData(provider)
+    return { data }
+  }
+
+  it('keeps milestone due dates and CRM notes off the project access list', async () => {
+    const milestones = normalizeMilestones([{ title: 'Kickoff', status: 'done', dueDate: '2026-03-01' }])
+    assert.equal(milestones[0].dueDate, '2026-03-01')
+
+    const client = normalizeCrmClientInput({
+      companyName: 'Northwind',
+      status: 'lead',
+      notes: 'Internal only',
+      contacts: [{ name: 'Ada', email: 'Ada@Northwind.test', phone: '555-0100' }],
+    })
+    assert.equal(client.contacts[0].email, 'ada@northwind.test')
+    assert.equal(client.notes, 'Internal only')
+  })
+
+  it('creates a CRM client and lists only that client project for the invited email', async () => {
+    const { data } = setup()
+    const clientA = await data.createClient({
+      companyName: 'Alpha Co',
+      status: 'onboarding',
+      notes: 'Do not show to clients',
+      contacts: [{ name: 'Ann', email: 'a@example.com', phone: '' }],
+    })
+    const clientB = await data.createClient({
+      companyName: 'Beta Co',
+      status: 'active',
+      notes: 'Secret',
+      contacts: [{ name: 'Ben', email: 'b@example.com', phone: '' }],
+    })
+    const projectA = await data.createProject({
+      name: 'Alpha Portal',
+      clientName: clientA.companyName,
+      clientId: clientA.id,
+      clientEmails: ['a@example.com'],
+      status: 'Discovery',
+    })
+    await data.createProject({
+      name: 'Beta Portal',
+      clientName: clientB.companyName,
+      clientId: clientB.id,
+      clientEmails: ['b@example.com'],
+      status: 'Discovery',
+    })
+
+    const invite = await data.createInvite({
+      email: 'A@example.com',
+      clientId: clientA.id,
+      projectIds: [projectA.id],
+    })
+    assert.equal(invite.invitePath, `/portal/invite/${invite.id}`)
+    assert.equal(invite.email, 'a@example.com')
+
+    const mine = await data.listProjectsForClient('a@example.com')
+    const other = await data.listProjectsForClient('b@example.com')
+    const stranger = await data.listProjectsForClient('stranger@example.com')
+    assert.equal(mine.length, 1)
+    assert.equal(mine[0].id, projectA.id)
+    assert.equal(other.length, 1)
+    assert.equal(stranger.length, 0)
+    assert.equal('notes' in mine[0], false)
+  })
+
+  it('renders stored text as plain text', () => {
+    assert.equal(asPlainText('<script>alert(1)</script>'), '<script>alert(1)</script>')
   })
 })
