@@ -3,13 +3,20 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const PROJECT_STATUSES = ['Discovery', 'In Progress', 'In Review', 'Launched', 'On Hold']
 export const UPDATE_CATEGORIES = ['Feature', 'Design', 'Fix', 'Milestone', 'Note']
 export const MILESTONE_STATUSES = ['done', 'in_progress', 'upcoming']
+export const CRM_CLIENT_STATUSES = ['lead', 'onboarding', 'active', 'completed']
+export const INVITE_STATUSES = ['pending', 'accepted', 'revoked', 'expired']
 
 const LIMITS = {
   name: 120,
   clientName: 120,
+  companyName: 120,
+  contactName: 120,
+  phone: 30,
+  notes: 4000,
   stage: 80,
   summary: 2000,
   targetDate: 40,
+  dueDate: 40,
   title: 140,
   authorName: 80,
   label: 80,
@@ -17,6 +24,10 @@ const LIMITS = {
   emails: 20,
   milestones: 40,
   deliverables: 30,
+  contacts: 20,
+  projectIds: 20,
+  clientId: 120,
+  inviteDays: 14,
 }
 
 export class PortalDataError extends Error {
@@ -25,6 +36,10 @@ export class PortalDataError extends Error {
     this.name = 'PortalDataError'
     this.code = code
   }
+}
+
+export function asPlainText(value) {
+  return String(value ?? '')
 }
 
 export function normalizeEmail(email) {
@@ -114,6 +129,22 @@ function normalizeStatus(status, fallback = 'Discovery') {
   return value
 }
 
+function normalizeCrmStatus(status, fallback = 'lead') {
+  const value = status == null || status === '' ? fallback : String(status).trim()
+  if (!CRM_CLIENT_STATUSES.includes(value)) {
+    throw new PortalDataError('Choose a valid client status.')
+  }
+  return value
+}
+
+function normalizeInviteStatus(status, fallback = 'pending') {
+  const value = status == null || status === '' ? fallback : String(status).trim()
+  if (!INVITE_STATUSES.includes(value)) {
+    throw new PortalDataError('Choose a valid invite status.')
+  }
+  return value
+}
+
 function slugId(title, index) {
   const slug = String(title || '')
     .toLowerCase()
@@ -139,7 +170,8 @@ export function normalizeMilestones(list) {
         throw new PortalDataError('Choose a valid milestone status.')
       }
       const id = String(item?.id || slugId(title, index)).slice(0, 80)
-      return { id, title, status }
+      const dueDate = optionalString(item?.dueDate, 'Milestone due date', LIMITS.dueDate)
+      return { id, title, status, dueDate }
     })
 }
 
@@ -158,10 +190,137 @@ export function normalizeDeliverables(list) {
     }))
 }
 
+function optionalClientId(value) {
+  return optionalString(value, 'Client id', LIMITS.clientId)
+}
+
+export function normalizeContacts(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new PortalDataError('Add at least one contact.')
+  }
+  if (list.length > LIMITS.contacts) {
+    throw new PortalDataError(`A client can include at most ${LIMITS.contacts} contacts.`)
+  }
+
+  return list.map((item) => ({
+    name: requireString(item?.name, 'Contact name', LIMITS.contactName),
+    email: normalizeEmail(item?.email),
+    phone: optionalString(item?.phone, 'Phone', LIMITS.phone),
+  }))
+}
+
+export function normalizeCrmClientInput(input = {}) {
+  return {
+    companyName: requireString(input.companyName, 'Company name', LIMITS.companyName),
+    contacts: normalizeContacts(input.contacts),
+    status: normalizeCrmStatus(input.status, 'lead'),
+    notes: optionalString(input.notes, 'Notes', LIMITS.notes),
+  }
+}
+
+export function normalizeCrmClientPatch(patch = {}) {
+  if (!patch || typeof patch !== 'object') {
+    throw new PortalDataError('Provide at least one field to update.')
+  }
+
+  const next = {}
+  if ('companyName' in patch) next.companyName = requireString(patch.companyName, 'Company name', LIMITS.companyName)
+  if ('contacts' in patch) next.contacts = normalizeContacts(patch.contacts)
+  if ('status' in patch) next.status = normalizeCrmStatus(patch.status)
+  if ('notes' in patch) next.notes = optionalString(patch.notes, 'Notes', LIMITS.notes)
+
+  if (Object.keys(next).length === 0) {
+    throw new PortalDataError('Provide at least one field to update.')
+  }
+  return next
+}
+
+function normalizeProjectIds(list) {
+  if (list == null || list === '') return []
+  const raw = Array.isArray(list) ? list : String(list).split(/[,;\n]+/)
+  const ids = []
+  const seen = new Set()
+  for (const item of raw) {
+    const id = String(item || '').trim()
+    if (!id) continue
+    if (id.length > LIMITS.clientId) {
+      throw new PortalDataError('Project id is too long.')
+    }
+    if (!seen.has(id)) {
+      seen.add(id)
+      ids.push(id)
+    }
+  }
+  if (ids.length > LIMITS.projectIds) {
+    throw new PortalDataError(`An invite can include at most ${LIMITS.projectIds} projects.`)
+  }
+  return ids
+}
+
+function defaultInviteExpiry() {
+  const date = new Date()
+  date.setUTCDate(date.getUTCDate() + LIMITS.inviteDays)
+  return date.toISOString()
+}
+
+function normalizeExpiresAt(value) {
+  const text = String(value || '').trim()
+  if (!text) return defaultInviteExpiry()
+  const date = new Date(text)
+  if (Number.isNaN(date.getTime())) {
+    throw new PortalDataError('Enter a valid invite expiry date.')
+  }
+  return date.toISOString()
+}
+
+export function invitePathFor(inviteId) {
+  return `/portal/invite/${requireString(inviteId, 'Invite id', LIMITS.clientId)}`
+}
+
+export function isInviteExpired(invite, now = new Date()) {
+  if (!invite) return true
+  if (invite.status === 'expired' || invite.status === 'revoked' || invite.status === 'accepted') {
+    return invite.status !== 'accepted'
+  }
+  const expires = new Date(invite.expiresAt)
+  return Number.isNaN(expires.getTime()) || expires.getTime() <= now.getTime()
+}
+
+export function normalizeInviteInput(input = {}) {
+  return {
+    email: normalizeEmail(input.email),
+    clientId: requireString(input.clientId, 'Client id', LIMITS.clientId),
+    projectIds: (() => {
+      const ids = normalizeProjectIds(input.projectIds)
+      if (ids.length === 0) {
+        throw new PortalDataError('Select at least one project for this invite.')
+      }
+      return ids
+    })(),
+    status: 'pending',
+    expiresAt: normalizeExpiresAt(input.expiresAt),
+  }
+}
+
+export function normalizeInvitePatch(patch = {}) {
+  if (!patch || typeof patch !== 'object') {
+    throw new PortalDataError('Provide at least one field to update.')
+  }
+  const next = {}
+  if ('status' in patch) next.status = normalizeInviteStatus(patch.status)
+  if ('expiresAt' in patch) next.expiresAt = normalizeExpiresAt(patch.expiresAt)
+  if ('projectIds' in patch) next.projectIds = normalizeProjectIds(patch.projectIds)
+  if (Object.keys(next).length === 0) {
+    throw new PortalDataError('Provide at least one field to update.')
+  }
+  return next
+}
+
 export function normalizeProjectInput(input = {}) {
   return {
     name: requireString(input.name, 'Project name', LIMITS.name),
     clientName: requireString(input.clientName, 'Client name', LIMITS.clientName),
+    clientId: optionalClientId(input.clientId),
     clientEmails: normalizeClientEmails(input.clientEmails),
     status: normalizeStatus(input.status, 'Discovery'),
     stage: optionalString(input.stage, 'Stage', LIMITS.stage),
@@ -181,6 +340,7 @@ export function normalizeProjectPatch(patch = {}) {
   const next = {}
   if ('name' in patch) next.name = requireString(patch.name, 'Project name', LIMITS.name)
   if ('clientName' in patch) next.clientName = requireString(patch.clientName, 'Client name', LIMITS.clientName)
+  if ('clientId' in patch) next.clientId = optionalClientId(patch.clientId)
   if ('clientEmails' in patch) next.clientEmails = normalizeClientEmails(patch.clientEmails)
   if ('status' in patch) next.status = normalizeStatus(patch.status)
   if ('stage' in patch) next.stage = optionalString(patch.stage, 'Stage', LIMITS.stage)
@@ -234,6 +394,18 @@ function requireProjectId(projectId) {
   return requireString(projectId, 'Project id', 120)
 }
 
+function requireClientId(clientId) {
+  return requireString(clientId, 'Client id', 120)
+}
+
+function requireInviteId(inviteId) {
+  return requireString(inviteId, 'Invite id', 120)
+}
+
+function uniqueEmails(list) {
+  return [...new Set((list || []).map((email) => String(email || '').toLowerCase()).filter(Boolean))]
+}
+
 export function createPortalData(provider) {
   const store = requireProvider(provider)
 
@@ -259,6 +431,65 @@ export function createPortalData(provider) {
     async listProjectUpdates(projectId) {
       return store.listProjectUpdates(requireProjectId(projectId))
     },
+    async listClients() {
+      return store.listClients()
+    },
+    async getClient(clientId) {
+      return store.getClient(requireClientId(clientId))
+    },
+    async createClient(input) {
+      return store.createClient(normalizeCrmClientInput(input))
+    },
+    async updateClient(clientId, patch) {
+      return store.updateClient(requireClientId(clientId), normalizeCrmClientPatch(patch))
+    },
+    async deleteClient(clientId) {
+      return store.deleteClient(requireClientId(clientId))
+    },
+    async listInvites() {
+      return store.listInvites()
+    },
+    async getInvite(inviteId) {
+      return store.getInvite(requireInviteId(inviteId))
+    },
+    async createInvite(input) {
+      const payload = normalizeInviteInput(input)
+      const invite = await store.createInvite(payload)
+      for (const projectId of payload.projectIds) {
+        const project = (await store.listAllProjects()).find((item) => item.id === projectId)
+        if (!project) {
+          throw new PortalDataError('Project not found.', 'not-found')
+        }
+        const nextEmails = uniqueEmails([...(project.clientEmails || []), payload.email])
+        if (nextEmails.length !== (project.clientEmails || []).length) {
+          await store.updateProject(projectId, { clientEmails: nextEmails })
+        }
+      }
+      return invite
+    },
+    async updateInvite(inviteId, patch) {
+      return store.updateInvite(requireInviteId(inviteId), normalizeInvitePatch(patch))
+    },
+    async revokeInvite(inviteId) {
+      return store.updateInvite(requireInviteId(inviteId), { status: 'revoked' })
+    },
+    async assignClientsToProject(projectId, clientIds) {
+      const ids = Array.isArray(clientIds) ? clientIds : []
+      if (ids.length === 0) {
+        throw new PortalDataError('Assign at least one client to the project.')
+      }
+      const clients = []
+      for (const id of ids) {
+        clients.push(await store.getClient(requireClientId(id)))
+      }
+      const emails = uniqueEmails(clients.flatMap((client) => (client.contacts || []).map((contact) => contact.email)))
+      const primary = clients[0]
+      return store.updateProject(requireProjectId(projectId), {
+        clientId: primary.id,
+        clientName: primary.companyName,
+        clientEmails: emails,
+      })
+    },
   }
 }
 
@@ -269,6 +500,8 @@ function clone(value) {
 export function createMemoryPortalProvider() {
   const projects = new Map()
   const updates = new Map()
+  const clients = new Map()
+  const invites = new Map()
   let seq = 1
 
   function now() {
@@ -281,6 +514,22 @@ export function createMemoryPortalProvider() {
       throw new PortalDataError('Project not found.', 'not-found')
     }
     return project
+  }
+
+  function readClient(clientId) {
+    const client = clients.get(clientId)
+    if (!client) {
+      throw new PortalDataError('Client not found.', 'not-found')
+    }
+    return client
+  }
+
+  function readInvite(inviteId) {
+    const invite = invites.get(inviteId)
+    if (!invite) {
+      throw new PortalDataError('Invite not found.', 'not-found')
+    }
+    return invite
   }
 
   return {
@@ -304,6 +553,7 @@ export function createMemoryPortalProvider() {
       const stamp = now()
       const project = {
         id,
+        clientId: '',
         ...clone(input),
         createdAt: stamp,
         updatedAt: stamp,
@@ -352,6 +602,87 @@ export function createMemoryPortalProvider() {
     async listProjectUpdates(projectId) {
       readProject(projectId)
       return clone(updates.get(projectId) || [])
+    },
+
+    async listClients() {
+      return [...clients.values()]
+        .map(clone)
+        .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    },
+
+    async getClient(clientId) {
+      return clone(readClient(clientId))
+    },
+
+    async createClient(input) {
+      const id = `client-${seq}`
+      seq += 1
+      const stamp = now()
+      const client = {
+        id,
+        ...clone(input),
+        createdAt: stamp,
+        updatedAt: stamp,
+      }
+      clients.set(id, client)
+      return clone(client)
+    },
+
+    async updateClient(clientId, patch) {
+      const current = readClient(clientId)
+      const next = {
+        ...current,
+        ...clone(patch),
+        id: clientId,
+        createdAt: current.createdAt,
+        updatedAt: now(),
+      }
+      clients.set(clientId, next)
+      return clone(next)
+    },
+
+    async deleteClient(clientId) {
+      readClient(clientId)
+      clients.delete(clientId)
+    },
+
+    async listInvites() {
+      return [...invites.values()]
+        .map(clone)
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+    },
+
+    async getInvite(inviteId) {
+      return clone(readInvite(inviteId))
+    },
+
+    async createInvite(input) {
+      const id = `invite-${seq}`
+      seq += 1
+      const stamp = now()
+      const invite = {
+        id,
+        ...clone(input),
+        invitePath: invitePathFor(id),
+        createdAt: stamp,
+        updatedAt: stamp,
+      }
+      invites.set(id, invite)
+      return clone(invite)
+    },
+
+    async updateInvite(inviteId, patch) {
+      const current = readInvite(inviteId)
+      const next = {
+        ...current,
+        ...clone(patch),
+        id: inviteId,
+        invitePath: current.invitePath,
+        createdAt: current.createdAt,
+        updatedAt: now(),
+      }
+      invites.set(inviteId, next)
+      return clone(next)
     },
   }
 }

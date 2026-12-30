@@ -1,10 +1,11 @@
 import React from 'react'
+import { asPlainText } from '../../lib/portalData'
 import { CATEGORY_STYLES, MILESTONE_LABELS, STATUS_STYLES, formatPortalDate } from './statusStyles'
 
 function StatusPill({ status }) {
   return (
     <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[status] || STATUS_STYLES.Discovery}`}>
-      {status}
+      {asPlainText(status)}
     </span>
   )
 }
@@ -35,21 +36,21 @@ export default function ClientProjectView({ project, updates }) {
           <div className="min-w-0">
             <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-kem-accent">Project status</p>
             <h1 className="mt-2 break-words font-display text-3xl font-semibold tracking-tight text-kem-ink sm:text-4xl">
-              {project.name}
+              {asPlainText(project.name)}
             </h1>
-            <p className="mt-2 text-slate-600">{project.clientName}</p>
+            <p className="mt-2 text-slate-600">{asPlainText(project.clientName)}</p>
           </div>
           <StatusPill status={project.status} />
         </div>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-[#FAF9F6] p-4">
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Current stage</dt>
-            <dd className="mt-2 font-semibold text-kem-ink">{project.stage || 'Not set'}</dd>
+            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Current phase</dt>
+            <dd className="mt-2 font-semibold text-kem-ink">{asPlainText(project.stage) || 'Not set'}</dd>
           </div>
           <div className="rounded-2xl bg-[#FAF9F6] p-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Target date</dt>
-            <dd className="mt-2 font-semibold text-kem-ink">{project.targetDate || 'To be confirmed'}</dd>
+            <dd className="mt-2 font-semibold text-kem-ink">{asPlainText(project.targetDate) || 'To be confirmed'}</dd>
           </div>
           <div className="rounded-2xl bg-[#FAF9F6] p-4">
             <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Last updated</dt>
@@ -57,7 +58,9 @@ export default function ClientProjectView({ project, updates }) {
           </div>
         </dl>
 
-        {project.summary ? <p className="mt-6 max-w-3xl text-base leading-relaxed text-slate-600">{project.summary}</p> : null}
+        {project.summary ? (
+          <p className="mt-6 max-w-3xl whitespace-pre-wrap text-base leading-relaxed text-slate-600">{asPlainText(project.summary)}</p>
+        ) : null}
 
         <div className="mt-6">
           <ProgressBar value={project.progress} />
@@ -83,8 +86,11 @@ export default function ClientProjectView({ project, updates }) {
                   aria-hidden
                 />
                 <div className="min-w-0">
-                  <p className="break-words font-semibold text-kem-ink">{milestone.title}</p>
-                  <p className="text-sm text-slate-500">{MILESTONE_LABELS[milestone.status] || milestone.status}</p>
+                  <p className="break-words font-semibold text-kem-ink">{asPlainText(milestone.title)}</p>
+                  <p className="text-sm text-slate-500">
+                    {MILESTONE_LABELS[milestone.status] || asPlainText(milestone.status)}
+                    {milestone.dueDate ? ` · Due ${asPlainText(milestone.dueDate)}` : ''}
+                  </p>
                 </div>
               </li>
             ))}
@@ -93,21 +99,21 @@ export default function ClientProjectView({ project, updates }) {
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-kem-ink">Development updates</h2>
+        <h2 className="font-display text-2xl font-semibold text-kem-ink">Team updates</h2>
         {updates.length === 0 ? (
-          <p className="mt-4 text-slate-600">No development updates have been posted yet.</p>
+          <p className="mt-4 text-slate-600">No updates have been posted yet.</p>
         ) : (
           <ol className="mt-5 space-y-4">
             {updates.map((update) => (
               <li key={update.id} className="rounded-2xl border border-slate-100 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${CATEGORY_STYLES[update.category] || CATEGORY_STYLES.Note}`}>
-                    {update.category}
+                    {asPlainText(update.category)}
                   </span>
                   <span className="text-xs text-slate-500">{formatPortalDate(update.createdAt)}</span>
                 </div>
-                <h3 className="mt-3 break-words font-semibold text-kem-ink">{update.title}</h3>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{update.summary}</p>
+                <h3 className="mt-3 break-words font-semibold text-kem-ink">{asPlainText(update.title)}</h3>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{asPlainText(update.summary)}</p>
                 {update.linkUrl ? (
                   <a
                     href={update.linkUrl}
@@ -138,7 +144,7 @@ export default function ClientProjectView({ project, updates }) {
                   rel="noreferrer"
                   className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3 hover:border-kem-accent/40 hover:bg-kem-accent-soft/40"
                 >
-                  <span className="min-w-0 break-words font-semibold text-kem-ink">{item.label}</span>
+                  <span className="min-w-0 break-words font-semibold text-kem-ink">{asPlainText(item.label)}</span>
                   <span className="shrink-0 text-sm font-semibold text-kem-accent">Open</span>
                 </a>
               </li>

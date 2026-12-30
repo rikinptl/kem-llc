@@ -45,6 +45,16 @@ export function friendlyAuthError(err) {
       return 'Network error. Check your connection and try again.'
     case 'auth/web-storage-unsupported':
       return 'Sign-in requires browser storage. Disable private mode for kemtrade.us.'
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.'
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Email or password is incorrect.'
+    case 'auth/email-already-in-use':
+      return 'That email already has an account. Sign in instead.'
+    case 'auth/weak-password':
+      return 'Use a password with at least 6 characters.'
     default:
       return code ? `Sign-in failed (${code}). Please try again.` : 'Sign-in failed. Please try again.'
   }

@@ -1,4 +1,4 @@
-import { getCaseStudy } from '../data/caseStudies'
+import { getCaseStudy } from '../data/caseStudies.js'
 
 export const SITE_ORIGIN = 'https://kemtrade.us'
 export const DEFAULT_ROBOTS = 'index, follow'
@@ -45,6 +45,22 @@ const PORTAL_ROUTES = {
   '/portal': {
     title: 'Portal | KEM LLC',
     description: 'KEM LLC client and team portal.',
+  },
+  '/portal/admin': {
+    title: 'Admin CRM | KEM LLC',
+    description: 'KEM LLC admin client records and project access.',
+  },
+  '/portal/admin/clients': {
+    title: 'Clients | KEM LLC',
+    description: 'KEM LLC admin client records.',
+  },
+  '/portal/admin/projects': {
+    title: 'Projects | KEM LLC',
+    description: 'KEM LLC admin project management.',
+  },
+  '/portal/admin/invites': {
+    title: 'Invites | KEM LLC',
+    description: 'KEM LLC admin client invites.',
   },
   '/owner': {
     title: 'Portal | KEM LLC',

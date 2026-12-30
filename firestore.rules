@@ -9,28 +9,36 @@ service cloud.firestore {
     // Collection: users/{userId}
     //   - email, name, photoURL, createdAt, lastLoginAt
     //
+    // Collection: crm_clients/{clientId}  ADMIN-ONLY
+    //   - companyName, contacts[{name, email, phone}], status, notes
+    //   - status: lead | onboarding | active | completed
+    //   - createdAt, updatedAt, optional isTestData
+    //   Notes and lead status never live on project docs.
+    //
     // Collection: projects/{projectId}
-    //   - name: string
-    //   - clientName: string
-    //   - clientEmails: list of lowercase emails
+    //   - name, clientName, clientId, clientEmails (access list)
     //   - status: Discovery | In Progress | In Review | Launched | On Hold
-    //   - stage: string
-    //   - progress: number 0..100
-    //   - summary: string
-    //   - targetDate: string
-    //   - deliverables: list of { label, url }
-    //   - milestones: list of { id, title, status }
-    //   - createdAt, updatedAt
+    //   - stage, progress, summary, targetDate
+    //   - deliverables: [{ label, url }]
+    //   - milestones: [{ id, title, status, dueDate }] max 40
+    //   - createdAt, updatedAt, optional isTestData
     //
     // Subcollection: projects/{projectId}/updates/{updateId}
     //   - title, category, summary, linkUrl, authorName, createdAt
-    //   - category: Feature | Design | Fix | Milestone | Note
+    //
+    // Collection: invites/{inviteId}  ADMIN-ONLY
+    //   - email, clientId, projectIds, status, expiresAt, invitePath
+    //   - status: pending | accepted | revoked | expired
+    //
+    // Reserved for later PRs (deny all for now):
+    //   projects/{id}/documents, projects/{id}/messages
     //
     // Admin emails (keep in sync with VITE_OWNER_EMAILS / OWNER_EMAILS):
     //   - kem.sales.us@gmail.com
     //   - rikinpatel03@gmail.com
+    // Later: move admin identity to portal_admins/{email} or a custom claim.
     // Clients can read only projects whose clientEmails include their
-    // verified Google email. Clients cannot write projects or updates.
+    // verified email. Clients cannot write projects, updates, CRM, or invites.
     // ===============================================================
 
     function signedIn() {
@@ -76,6 +84,23 @@ service cloud.firestore {
       return category in ['Feature', 'Design', 'Fix', 'Milestone', 'Note'];
     }
 
+    function isValidCrmStatus(status) {
+      return status in ['lead', 'onboarding', 'active', 'completed'];
+    }
+
+    function isValidInviteStatus(status) {
+      return status in ['pending', 'accepted', 'revoked', 'expired'];
+    }
+
+    function optionalTestFlag(data) {
+      return !('isTestData' in data) || data.isTestData is bool;
+    }
+
+    function optionalClientId(data) {
+      return !('clientId' in data)
+        || (data.clientId is string && data.clientId.size() <= 120);
+    }
+
     function isValidProject(data) {
       return data.keys().hasAll([
           'name',
@@ -94,6 +119,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'name',
           'clientName',
+          'clientId',
           'clientEmails',
           'status',
           'stage',
@@ -103,7 +129,8 @@ service cloud.firestore {
           'deliverables',
           'milestones',
           'createdAt',
-          'updatedAt'
+          'updatedAt',
+          'isTestData'
         ])
         && data.name is string
         && data.name.size() > 0
@@ -111,6 +138,7 @@ service cloud.firestore {
         && data.clientName is string
         && data.clientName.size() > 0
         && data.clientName.size() <= 120
+        && optionalClientId(data)
         && data.clientEmails is list
         && data.clientEmails.size() > 0
         && data.clientEmails.size() <= 20
@@ -127,12 +155,15 @@ service cloud.firestore {
         && data.deliverables is list
         && data.deliverables.size() <= 30
         && data.milestones is list
-        && data.milestones.size() <= 40;
+        && data.milestones.size() <= 40
+        && optionalTestFlag(data)
+        && !('notes' in data)
+        && !('crmStatus' in data);
     }
 
     function isValidUpdate(data) {
       return data.keys().hasAll(['title', 'category', 'summary', 'linkUrl', 'authorName', 'createdAt'])
-        && data.keys().hasOnly(['title', 'category', 'summary', 'linkUrl', 'authorName', 'createdAt'])
+        && data.keys().hasOnly(['title', 'category', 'summary', 'linkUrl', 'authorName', 'createdAt', 'isTestData'])
         && data.title is string
         && data.title.size() > 0
         && data.title.size() <= 140
@@ -144,7 +175,41 @@ service cloud.firestore {
         && data.linkUrl.size() <= 500
         && data.authorName is string
         && data.authorName.size() > 0
-        && data.authorName.size() <= 80;
+        && data.authorName.size() <= 80
+        && optionalTestFlag(data);
+    }
+
+    function isValidCrmClient(data) {
+      return data.keys().hasAll(['companyName', 'contacts', 'status', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['companyName', 'contacts', 'status', 'notes', 'createdAt', 'updatedAt', 'isTestData'])
+        && data.companyName is string
+        && data.companyName.size() > 0
+        && data.companyName.size() <= 120
+        && data.contacts is list
+        && data.contacts.size() > 0
+        && data.contacts.size() <= 20
+        && isValidCrmStatus(data.status)
+        && data.notes is string
+        && data.notes.size() <= 4000
+        && optionalTestFlag(data);
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['email', 'clientId', 'projectIds', 'status', 'expiresAt', 'invitePath', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'clientId', 'projectIds', 'status', 'expiresAt', 'invitePath', 'createdAt', 'updatedAt', 'isTestData'])
+        && data.email is string
+        && data.email.size() > 3
+        && data.email.size() <= 254
+        && data.clientId is string
+        && data.clientId.size() > 0
+        && data.clientId.size() <= 120
+        && data.projectIds is list
+        && data.projectIds.size() <= 20
+        && isValidInviteStatus(data.status)
+        && data.invitePath is string
+        && data.invitePath.size() > 0
+        && data.invitePath.size() <= 200
+        && optionalTestFlag(data);
     }
 
     match /users/{userId} {
@@ -155,6 +220,24 @@ service cloud.firestore {
       allow update: if isSelf(userId)
         && request.resource.data.email == resource.data.email;
       allow delete: if false;
+    }
+
+    match /crm_clients/{clientId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidCrmClient(request.resource.data);
+      allow update: if isAdmin()
+        && isValidCrmClient(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /invites/{inviteId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidInvite(request.resource.data);
+      allow update: if isAdmin()
+        && isValidInvite(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
     }
 
     match /projects/{projectId} {
@@ -173,6 +256,18 @@ service cloud.firestore {
           && request.resource.data.createdAt == resource.data.createdAt;
         allow delete: if isAdmin();
       }
+
+      match /documents/{documentId} {
+        allow read, write: if false;
+      }
+
+      match /messages/{messageId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /portal_admins/{email} {
+      allow read, write: if false;
     }
   }
 }
