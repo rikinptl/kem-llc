@@ -1,4 +1,4 @@
-import { getCaseStudy } from '../data/caseStudies'
+import { getCaseStudy } from '../data/caseStudies.js'
 
 export const SITE_ORIGIN = 'https://kemtrade.us'
 export const DEFAULT_ROBOTS = 'index, follow'
@@ -92,7 +92,7 @@ function caseStudyMeta(pathname) {
     return {
       title: 'Case study | KEM LLC',
       description: PUBLIC_ROUTES['/case-studies'].description,
-      robots: DEFAULT_ROBOTS,
+      robots: NOINDEX_ROBOTS,
       ogType: 'article',
       canonicalPath: pathname,
     }
